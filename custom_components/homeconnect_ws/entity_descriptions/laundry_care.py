@@ -438,6 +438,32 @@ LAUNDRY_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             has_state_translation=True,
         ),
         HCSelectEntityDescription(
+            key="select_laundry_washer_dryer_drying_target",
+            entity="LaundryCare.WasherDryer.Option.DryingTarget",
+            has_state_translation=True,
+            translation_key="select_laundry_drying_target",
+        ),
+        HCSelectEntityDescription(
+            key="select_laundry_washer_dryer_program_mode",
+            entity="LaundryCare.WasherDryer.Option.ProgramMode",
+            has_state_translation=True,
+        ),
+        HCSelectEntityDescription(
+            key="select_laundry_washer_dryer_activity_after_washing",
+            entity="LaundryCare.WasherDryer.Option.ActivityAfterWashing",
+            has_state_translation=True,
+        ),
+        HCSelectEntityDescription(
+            key="select_laundry_washer_dryer_refresh_intensity",
+            entity="LaundryCare.WasherDryer.Option.RefreshIntensity",
+            has_state_translation=True,
+        ),
+        HCSelectEntityDescription(
+            key="select_laundry_washer_dryer_refresh_textile_type",
+            entity="LaundryCare.WasherDryer.Option.RefreshTextileType",
+            has_state_translation=True,
+        ),
+        HCSelectEntityDescription(
             key="select_laundry_refresher",
             entity=OptionKey.LAUNDRY_CARE_DRYER_REFRESHER,
             has_state_translation=True,
@@ -598,6 +624,17 @@ LAUNDRY_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         HCSwitchEntityDescription(
             key="switch_laundry_wrinkle_guard_boost",
             entity=OptionKey.LAUNDRY_CARE_WASHER_DRYER_WRINKLE_GUARD_BOOST,
+            device_class=SwitchDeviceClass.SWITCH,
+        ),
+        HCSwitchEntityDescription(
+            key="switch_laundry_washer_dryer_low_temperature_hygiene",
+            entity="LaundryCare.WasherDryer.Option.LowTemperatureHygiene",
+            device_class=SwitchDeviceClass.SWITCH,
+            translation_key="switch_laundry_low_temperature_hygiene",
+        ),
+        HCSwitchEntityDescription(
+            key="switch_laundry_washer_dryer_wrinkle_guard_boost",
+            entity="LaundryCare.WasherDryer.Option.WrinkleGuardBoost",
             device_class=SwitchDeviceClass.SWITCH,
         ),
         HCSwitchEntityDescription(
