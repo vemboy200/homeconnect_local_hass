@@ -285,6 +285,11 @@ DISHCARE_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             device_class=SwitchDeviceClass.SWITCH,
         ),
         HCSwitchEntityDescription(
+            key="switch_vario_speed",
+            entity="Dishcare.Dishwasher.Option.VarioSpeed",
+            device_class=SwitchDeviceClass.SWITCH,
+        ),
+        HCSwitchEntityDescription(
             key="switch_silence_on_demand",
             entity=OptionKey.DISHCARE_DISHWASHER_SILENCE_ON_DEMAND,
             device_class=SwitchDeviceClass.SWITCH,
