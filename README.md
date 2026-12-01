@@ -32,7 +32,7 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 2. Install the integration. A first install loads right away, so you can add your appliances without restarting. Updates need a restart, and the Marketplace asks for one.
 
 > [!NOTE]
-> Home Assistant 2026.10 doesn't have the Marketplace yet. There, the same button opens HACS: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
+> The Marketplace was added in Home Assistant 2026.11. On 2026.10, the same button opens HACS instead: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
 
 ## Prerequisites
 
