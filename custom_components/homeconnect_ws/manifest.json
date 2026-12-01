@@ -4,10 +4,16 @@
   "after_dependencies": [
     "file_upload"
   ],
+  "categories": [
+    "appliances_cleaning"
+  ],
   "codeowners": [
     "@vemboy200"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [
     "http"
   ],
