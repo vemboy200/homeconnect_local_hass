@@ -2,6 +2,9 @@
 
 This is the plan for getting Home Connect Local into Home Assistant core. It has four phases: what has to be done in the library before the first PR, the initial submission itself, porting everything else afterwards, and what happens to this repository once everything is in core.
 
+> [!IMPORTANT]
+> **On hold.** Since 2026-12-01, Home Assistant core no longer accepts new integrations. Core entry is now by invitation only, and new integrations ship through the Marketplace instead ([announcement](https://contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/)). This plan stays here as reference in case Home Assistant invites Home Connect Local into core. Until then, nothing in it is being worked on for the submission itself.
+
 Nothing here is scheduled yet, so treat this as the order of work, not a timeline. Phase 1 is nearly done; see [Status](#status) for what's left.
 
 > [!NOTE]
