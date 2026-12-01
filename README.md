@@ -34,6 +34,20 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 > [!NOTE]
 > The Marketplace was added in Home Assistant 2026.11. On 2026.10, the same button opens HACS instead: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
 
+### Switching from chris-mc1's version
+
+Both versions install into the same folder and use the same `homeconnect_ws` domain, so your appliances carry over without adding them again.
+
+1. Make a backup of Home Assistant.
+2. In the Marketplace (or HACS), remove the `chris-mc1/homeconnect_local_hass` repository. Don't delete the integration or its appliances under **Settings** > **Devices & services**.
+3. Add and install this repository as described above.
+4. Restart Home Assistant.
+
+On the first start, each appliance's stored profile is converted to this version's format, and its devices and entities keep their IDs. Entities this version handles differently can show up under a new name, with the old one left unavailable; you can remove those.
+
+> [!WARNING]
+> The conversion is one-way. To go back to chris-mc1's version, restore the backup or add your appliances again.
+
 ## Prerequisites
 
 To use this integration, you must first create a Home Connect account and connect your appliances.
