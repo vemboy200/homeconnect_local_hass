@@ -25,13 +25,14 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 
 ## Install the Integration
 
-1. Go to the HACS -> Custom Repositories and add this repository as a Custom Repository [See HACS Documentation for help](https://hacs.xyz/docs/faq/custom_repositories/)
+1. Click the button below. Home Assistant opens this repository in the Marketplace and offers to add it, since it isn't in the Marketplace catalog. You can also go to **Settings** > **Marketplace**, select **Add from link** and enter `vemboy200/homeconnect_local_hass`.
 
-2. Click the button bellow and click 'Download' to install the Integration:
+    [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=vemboy200&repository=homeconnect_local_hass&category=integration)
 
-    [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?repository=homeconnect_local_hass&owner=vemboy200)
+2. Install the integration. A first install loads right away, so you can add your appliances without restarting. Updates need a restart, and the Marketplace asks for one.
 
-3. Restart Home Assistant.
+> [!NOTE]
+> Home Assistant 2026.10 doesn't have the Marketplace yet. There, the same button opens HACS: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
 
 ## Prerequisites
 
