@@ -25,13 +25,27 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 
 ## Install the Integration
 
-1. Go to the HACS -> Custom Repositories and add this repository as a Custom Repository [See HACS Documentation for help](https://hacs.xyz/docs/faq/custom_repositories/)
+1. Click the button below. Home Assistant opens this repository in the Marketplace and offers to add it, since it isn't in the Marketplace catalog. You can also go to **Settings** > **Marketplace**, select **Add from link** and enter `vemboy200/homeconnect_local_hass`.
 
-2. Click the button bellow and click 'Download' to install the Integration:
+    [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=vemboy200&repository=homeconnect_local_hass&category=integration)
 
-    [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?repository=homeconnect_local_hass&owner=vemboy200)
+2. Install the integration. A first install loads right away, so you can add your appliances without restarting. Updates need a restart, and the Marketplace asks for one.
 
-3. Restart Home Assistant.
+> [!NOTE]
+> The Marketplace was added in Home Assistant 2026.11. On 2026.10, the same button opens HACS instead: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
+
+### Switching from chris-mc1's version
+
+Both versions install into the same folder and use the same `homeconnect_ws` domain. This version converts the appliances chris-mc1's version set up on its first start, and their devices and entities keep their IDs. Entities this version handles differently can show up under a new name, with the old one left unavailable; you can remove those. The conversion is one-way: to go back, restore a backup or add your appliances again.
+
+**Home Assistant 2026.11 and newer (Marketplace):** the Marketplace can't switch between two repositories for the same integration yet. It only uninstalls `chris-mc1/homeconnect_local_hass` after you delete its appliances under **Settings** > **Devices & services**, and it doesn't install this repository while that one is installed. So switching means deleting your appliances, installing this repository and adding them again, which gives you new devices and entities. There's a [feature request](https://github.com/orgs/home-assistant/discussions/5394) to switch without deleting anything.
+
+**Home Assistant 2026.10 (HACS):**
+
+1. Make a backup of Home Assistant.
+2. In HACS, remove the `chris-mc1/homeconnect_local_hass` repository. Don't delete the integration or its appliances under **Settings** > **Devices & services**.
+3. Add and install this repository as described above.
+4. Restart Home Assistant.
 
 ## Prerequisites
 
