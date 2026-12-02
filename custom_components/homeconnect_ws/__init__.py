@@ -84,6 +84,7 @@ class HCData:
     available_entity_descriptions: _EntityDescriptionsType
     coordinator: HomeConnectCoordinator
     delay_start: DelayStart = field(default_factory=DelayStart)
+    device_name: str | None = None
 
 
 @dataclass
@@ -326,6 +327,7 @@ async def async_setup_entry(
     config_entry.runtime_data = HCData(
         appliance=appliance,
         device_info=device_info,
+        device_name=device_info_fields.get("name"),
         available_entity_descriptions=available_entities,
         coordinator=coordinator,
     )

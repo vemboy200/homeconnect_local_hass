@@ -748,6 +748,7 @@ async def test_start_program_remote_start_not_allowed(
             DOMAIN, "start_program", {"device_id": device_id}, blocking=True
         )
     assert exc_info.value.translation_key == "remote_start_not_allowed"
+    assert exc_info.value.translation_placeholders == {"device_name": "Fake_brand HomeAppliance"}
 
 
 async def test_start_program_named_with_options(
