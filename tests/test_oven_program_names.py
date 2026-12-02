@@ -31,6 +31,12 @@ OVEN_PROGRAMS = (
     "cooking_oven_program_heatingmode_defrost",
     "cooking_oven_program_cleaning_cleaningprogram",
     "cooking_oven_program_cleaning_descale",
+    # Programs of an oven with microwave that had no name
+    "cooking_oven_program_heatingmode_2dhotair",
+    "cooking_oven_program_dish_automatic_conv_microwave_pizzawiththinbaseonepizza",
+    "cooking_oven_program_dish_automatic_microwave_vegetablesfresh",
+    "cooking_oven_program_dish_automatic_microwave_vegetablesfrozen",
+    "cooking_oven_program_dish_recommendation_conv_rolledshoulderwithoutbone",
 )
 
 
