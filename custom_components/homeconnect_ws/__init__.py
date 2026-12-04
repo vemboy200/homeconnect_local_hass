@@ -49,8 +49,17 @@ if TYPE_CHECKING:
     from home_disconnect.entities import Program
     from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceResponse
     from homeassistant.helpers.typing import ConfigType
+    from typing_extensions import TypedDict
 
     from .entity_descriptions import _EntityDescriptionsType
+
+    class _OptionalDeviceInfo(TypedDict, total=False, closed=True):
+        """Appliance metadata that may be missing from the device profile."""
+
+        connections: set[tuple[str, str]]
+        manufacturer: str
+        name: str
+
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,6 +84,7 @@ class HCData:
     available_entity_descriptions: _EntityDescriptionsType
     coordinator: HomeConnectCoordinator
     delay_start: DelayStart = field(default_factory=DelayStart)
+    device_name: str | None = None
 
 
 @dataclass
@@ -286,6 +296,15 @@ async def async_setup_entry(
     appliance = coordinator.appliance
     if config_entry.unique_id is None:
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="missing_unique_id")
+    device_info_fields: _OptionalDeviceInfo = {}
+    if mac := appliance.info.get("mac"):
+        device_info_fields["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
+    if brand := appliance.info.get("brand"):
+        manufacturer = brand.capitalize()
+        device_info_fields["manufacturer"] = manufacturer
+        if type_ := appliance.info.get("type"):
+            device_info_fields["name"] = f"{manufacturer} {type_}"
+
     device_info = DeviceInfo(
         hw_version=appliance.info.get("hwVersion"),
         identifiers={(DOMAIN, config_entry.unique_id)},
@@ -296,16 +315,8 @@ async def async_setup_entry(
         model_id=appliance.info.get("eNumber") or appliance.info.get("vib"),
         serial_number=appliance.info.get("serialNumber"),
         sw_version=appliance.info.get("swVersion"),
+        **device_info_fields,
     )
-
-    if mac := appliance.info.get("mac"):
-        device_info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
-
-    if brand := appliance.info.get("brand"):
-        device_info["manufacturer"] = brand.capitalize()
-
-    if (type_ := appliance.info.get("type")) and brand:
-        device_info["name"] = f"{brand.capitalize()} {type_}"
 
     if power_state_range := config_entry.data.get(CONF_POWER_STATE_RANGE):
         # So the power switch or select matches what the appliance accepts, before it connects
@@ -316,6 +327,7 @@ async def async_setup_entry(
     config_entry.runtime_data = HCData(
         appliance=appliance,
         device_info=device_info,
+        device_name=device_info_fields.get("name"),
         available_entity_descriptions=available_entities,
         coordinator=coordinator,
     )

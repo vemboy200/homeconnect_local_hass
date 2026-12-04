@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 from custom_components.homeconnect_ws.helpers import (
     ensure_writable,
     is_lockable,
     is_locked,
+    remote_start_error,
 )
 from homeassistant.exceptions import ServiceValidationError
 
@@ -17,6 +19,20 @@ from .const import DEVICE_DESCRIPTION
 
 if TYPE_CHECKING:
     from . import MockApplianceFactory
+
+
+@pytest.mark.parametrize(
+    ("device_name", "expected"),
+    [("Siemens Oven", "Siemens Oven"), (None, "your appliance")],
+)
+def test_remote_start_error(device_name: str | None, expected: str) -> None:
+    """The error message can use the name without accessing DeviceInfo."""
+    runtime_data = Mock(spec_set=["device_name"], device_name=device_name)
+
+    error = remote_start_error(runtime_data)
+
+    assert error.translation_key == "remote_start_not_allowed"
+    assert error.translation_placeholders == {"device_name": expected}
 
 
 async def test_is_locked_true_when_option_read_only(
