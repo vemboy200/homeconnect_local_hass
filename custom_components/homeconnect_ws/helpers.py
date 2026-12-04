@@ -146,9 +146,7 @@ def remote_start_error(runtime_data: HCData) -> HomeAssistantError:
     return HomeAssistantError(
         translation_domain=DOMAIN,
         translation_key="remote_start_not_allowed",
-        translation_placeholders={
-            "device_name": runtime_data.device_info.get("name") or "your appliance"
-        },
+        translation_placeholders={"device_name": runtime_data.device_name or "your appliance"},
     )
 
 
