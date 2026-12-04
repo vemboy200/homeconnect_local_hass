@@ -18,7 +18,7 @@ dev = [
     "colorlog==6.12.0",
     "pre-commit==4.7.0",
     "mypy==2.4.1",
-    "prek==0.5.12",
+    "prek==0.6.0",
 ]
 lint = ["ruff==0.17.6"]
 test = [
