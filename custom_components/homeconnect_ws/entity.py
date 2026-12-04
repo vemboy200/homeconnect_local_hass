@@ -88,12 +88,27 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        for entity in self._entities:
+        for entity in self._callback_entities():
             entity.register_callback(self.callback)
 
     async def async_will_remove_from_hass(self) -> None:
-        for entity in self._entities:
+        for entity in self._callback_entities():
             entity.unregister_callback(self.callback)
+
+    def _callback_entities(self) -> list[HcEntity | Program]:
+        """
+        Return the entities whose updates refresh this one.
+
+        Includes the extra attributes' entities, so an attribute that changes on its own
+        (fork issue #313) doesn't wait for the main value to change. They stay out of
+        _entities, which subclasses read in order.
+        """
+        entities = list(self._entities)
+        for description in self._extra_attributes:
+            entity = self._runtime_data.appliance.entities[description["entity"]]
+            if entity not in entities:
+                entities.append(entity)
+        return entities
 
     @property
     def available(self) -> bool:
