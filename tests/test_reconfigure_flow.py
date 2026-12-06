@@ -18,7 +18,7 @@ from custom_components.homeconnect_ws.const import (
     CONF_PSK,
     DOMAIN,
 )
-from home_disconnect import ProfileError, SignIn, Token
+from home_disconnect import AccountError, ProfileError, SignIn, Token
 from homeassistant.const import CONF_HOST
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
@@ -509,6 +509,50 @@ async def test_reconfigure_profile_sign_in_unexpected_error(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "unknown"
+
+
+async def test_reconfigure_profile_sign_in_account_error(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A sign-in the library rejects aborts, and its reason goes to the log."""
+    monkeypatch.setattr(
+        SignIn,
+        "exchange",
+        AsyncMock(return_value=Token(access_token="fake_token", expires_in=3600)),  # noqa: S106
+    )
+    monkeypatch.setattr(
+        config_flow,
+        "async_fetch_appliances",
+        AsyncMock(side_effect=AccountError("account has no appliances")),
+    )
+
+    mock_config = _mock_entry()
+    mock_config.add_to_hass(hass)
+
+    result = await mock_config.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "reconfigure_profile"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "legacy_oauth_region"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"region": "eu"}
+    )
+    state = parse_qs(urlparse(result["description_placeholders"]["authorize_url"]).query)["state"][
+        0
+    ]
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={"legacy_redirect_url": f"homeconnectapp://auth?code=fakecode&state={state}"},
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "oauth_fetch_failed"
+    assert "account has no appliances" in caplog.text
 
 
 async def test_reconfigure_profile_appliance_not_in_file(

@@ -325,7 +325,10 @@ class HomeConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                 self.appliances = await async_fetch_appliances(
                     session, token.access_token, self._region
                 )
-            except AccountError:
+            except AccountError as err:
+                # The translated message can't carry the library's text, so the
+                # log is the only place the user sees why the sign-in failed.
+                _LOGGER.warning("Home Connect sign-in failed: %s", err)
                 return self.async_abort(reason="oauth_fetch_failed")
             except Exception:
                 # A genuinely unexpected failure (a cloud API response shape
@@ -375,7 +378,10 @@ class HomeConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                             self.data[CONF_AES_IV] = None
                             _LOGGER.info("PSK override")
 
-            except (ProfileError, KeyError, ValueError):
+            except (ProfileError, KeyError, ValueError) as err:
+                # The translated message can't carry the parser's text, so the
+                # log is the only place the user sees what is wrong with the file.
+                _LOGGER.warning("Could not read the profile file: %r", err)
                 return self.async_abort(reason="invalid_profile_file")
 
             if not self.errors:

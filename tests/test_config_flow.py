@@ -728,6 +728,7 @@ async def test_user_invalid_config_parser(
     hass: HomeAssistant,
     mock_process_profile_file: MagicMock,
     mock_setup_entry: AsyncMock,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test a config flow with error in config parser."""
     mock_process_profile_file.side_effect = ProfileError("Test Error")
@@ -744,6 +745,8 @@ async def test_user_invalid_config_parser(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "invalid_profile_file"
+    # The parser's text isn't in the translated message, so it must be in the log.
+    assert "Test Error" in caplog.text
     mock_setup_entry.assert_not_awaited()
 
 
