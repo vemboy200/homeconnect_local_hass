@@ -61,14 +61,14 @@
       "cannot_connect_automatic": "Automatické připojení (mDNS) se nezdařilo - zadejte IP adresu nebo název hostitele spotřebiče ručně"
     },
     "abort": {
-      "auth_failed": "Ověření se nezdařilo",
+      "invalid_auth": "Ověření se nezdařilo",
+      "unknown": "Neočekávaná chyba",
       "reauth_successful": "Opětovné ověření proběhlo úspěšně",
       "invalid_profile_file": "Soubor s profilem je neplatný",
-      "profile_file_parser_error": "Soubor s profilem je neplatný: {error}",
       "appliance_not_in_profile_file": "Soubor s profilem neobsahuje profil tohoto spotřebiče",
       "all_setup": "Všechny spotřebiče z tohoto souboru s profilem jsou již nastaveny",
       "failed_to_write_profile_file": "Soubor s profilem se nepodařilo uložit",
-      "oauth_fetch_failed": "Profily spotřebičů se z Home Connect nepodařilo načíst: {error}",
+      "oauth_fetch_failed": "Profily spotřebičů se z Home Connect nepodařilo načíst",
       "reauth_entry_not_found": "Položka konfigurace, která se znovu ověřuje, už neexistuje",
       "reconfigure_successful": "Změna nastavení proběhla úspěšně",
       "invalid_discovery_info": "Nalezený spotřebič neohlásil svou značku nebo typ."

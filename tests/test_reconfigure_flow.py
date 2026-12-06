@@ -508,8 +508,7 @@ async def test_reconfigure_profile_sign_in_unexpected_error(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "oauth_fetch_failed"
-    assert result["description_placeholders"] == {"error": "boom"}
+    assert result["reason"] == "unknown"
 
 
 async def test_reconfigure_profile_appliance_not_in_file(
@@ -566,6 +565,5 @@ async def test_reconfigure_profile_invalid_config_parser(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "profile_file_parser_error"
-    assert result["description_placeholders"] == {"error": "Test Error"}
+    assert result["reason"] == "invalid_profile_file"
     mock_setup_entry.assert_not_awaited()

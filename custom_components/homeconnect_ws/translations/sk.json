@@ -25,10 +25,10 @@
       "already_configured": "Toto zariadenie je už nakonfigurované"
     },
     "abort": {
-      "auth_failed": "Autentifikácia zlyhala",
+      "invalid_auth": "Autentifikácia zlyhala",
+      "unknown": "Neočakávaná chyba",
       "reauth_successful": "Opätovná autentifikácia bola úspešná",
       "invalid_profile_file": "Súbor profilu je neplatný",
-      "profile_file_parser_error": "Súbor profilu je neplatný: {error}",
       "appliance_not_in_profile_file": "Súbor profilu neobsahuje profil pre toto zariadenie",
       "all_setup": "Všetky zariadenia v tomto súbore profilu sú už nastavené",
       "failed_to_write_profile_file": "Súbor profilu sa nedal uložiť"

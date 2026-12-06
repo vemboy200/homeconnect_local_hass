@@ -533,7 +533,7 @@ async def test_user_auth_failed_binascii_error(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "auth_failed"
+    assert result["reason"] == "invalid_auth"
 
     appliance._close.assert_awaited_once()
     mock_setup_entry.assert_not_awaited()
@@ -653,6 +653,41 @@ async def test_user_connection_failed_handshake_error(
     mock_setup_entry.assert_not_awaited()
 
 
+async def test_user_unexpected_error(
+    hass: HomeAssistant,
+    mock_process_profile_file: MagicMock,
+    mock_setup_entry: AsyncMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An unexpected error while testing the connection aborts with the standard error."""
+    appliance = MockAppliance(MOCK_TLS_DEVICE_INFO)
+    monkeypatch.setattr(config_flow, "Appliance", appliance)
+    appliance._connect.side_effect = RuntimeError("boom")
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "upload"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_FILE: UPLOADED_FILE,
+        },
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_DEVICE: MOCK_TLS_DEVICE_ID,
+        },
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unknown"
+
+    appliance._close.assert_awaited_once()
+    mock_setup_entry.assert_not_awaited()
+
+
 async def test_user_auth_failed_authentication_error(
     hass: HomeAssistant,
     mock_process_profile_file: MagicMock,
@@ -683,7 +718,7 @@ async def test_user_auth_failed_authentication_error(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "auth_failed"
+    assert result["reason"] == "invalid_auth"
 
     appliance._close.assert_awaited_once()
     mock_setup_entry.assert_not_awaited()
@@ -708,8 +743,7 @@ async def test_user_invalid_config_parser(
         },
     )
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "profile_file_parser_error"
-    assert result["description_placeholders"] == {"error": "Test Error"}
+    assert result["reason"] == "invalid_profile_file"
     mock_setup_entry.assert_not_awaited()
 
 

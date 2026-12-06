@@ -109,7 +109,11 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
             # readable", so widen the check instead of going unavailable and
             # hiding the current value along with the control.
             available_access = (*available_access, Access.READ)
-        return connected_or_expected_offline and entity_is_available(self._entity, available_access)
+        return (
+            super().available
+            and connected_or_expected_offline
+            and entity_is_available(self._entity, available_access)
+        )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

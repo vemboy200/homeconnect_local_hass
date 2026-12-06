@@ -25,10 +25,10 @@
       "already_configured": "Cet appareil est déjà configuré"
     },
     "abort": {
-      "auth_failed": "L'authentification a échouée",
+      "invalid_auth": "L'authentification a échouée",
+      "unknown": "Erreur inattendue",
       "reauth_successful": "Ré-authentification réussie",
       "invalid_profile_file": "Fichier de profil invalide",
-      "profile_file_parser_error": "Le fichier de profil est invalide : {error}",
       "appliance_not_in_profile_file": "Le fichier ne contient pas de profil pour cet appareil",
       "all_setup": "Tous les appareils contenus dans le fichier sont déjà configurés",
       "failed_to_write_profile_file": "Le fichier de profil n'a pas pu être enregistré"

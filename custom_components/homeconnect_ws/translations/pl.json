@@ -46,14 +46,14 @@
       "already_configured": "To urządzenie jest już skonfigurowane"
     },
     "abort": {
-      "auth_failed": "Uwierzytelnianie nie powiodło się",
+      "invalid_auth": "Uwierzytelnianie nie powiodło się",
+      "unknown": "Nieoczekiwany błąd",
       "reauth_successful": "Ponowne uwierzytelnianie zakończyło się pomyślnie",
       "invalid_profile_file": "Plik profilu jest nieprawidłowy",
-      "profile_file_parser_error": "Plik profilu jest nieprawidłowy: {error}",
       "appliance_not_in_profile_file": "Plik profilu nie zawiera profilu dla tego urządzenia",
       "all_setup": "Wszystkie urządzenia z tego pliku profilu są już skonfigurowane",
       "failed_to_write_profile_file": "Nie udało się zapisać pliku profilu",
-      "oauth_fetch_failed": "Nie udało się pobrać profili urządzenia z Home Connect: {error}",
+      "oauth_fetch_failed": "Nie udało się pobrać profili urządzenia z Home Connect",
       "reauth_entry_not_found": "Wpis konfiguracji poddawany ponownemu uwierzytelnieniu już nie istnieje"
     }
   },
