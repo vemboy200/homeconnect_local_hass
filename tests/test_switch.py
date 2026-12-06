@@ -21,6 +21,7 @@ from homeassistant.const import (
     SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
+    STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
 from homeassistant.exceptions import ServiceValidationError
@@ -84,6 +85,26 @@ async def test_update(
     state = hass.states.get(entity_id)
     assert state
     assert state.state == STATE_UNKNOWN
+
+
+async def test_unavailable_when_coordinator_update_fails(
+    hass: HomeAssistant,
+    mock_appliance: Appliance,
+    patch_entity_description: None,
+) -> None:
+    """The entity also follows the coordinator's own availability."""
+    entity_id = "switch.fake_brand_homeappliance_switch"
+    assert await setup_config_entry(hass, MOCK_CONFIG_DATA)
+    entry = hass.config_entries.async_entries("homeconnect_ws")[0]
+    coordinator = entry.runtime_data.coordinator
+
+    coordinator.last_update_success = False
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state
+    assert state.state == STATE_UNAVAILABLE
 
 
 async def test_update_enum(

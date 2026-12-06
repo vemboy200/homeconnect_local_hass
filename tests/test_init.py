@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import ANY, AsyncMock, PropertyMock, patch
 
+import probatio
 import pytest
 from custom_components.homeconnect_ws import coordinator
 from custom_components.homeconnect_ws.const import (
@@ -687,6 +688,56 @@ async def _setup_with_finish_in(hass: HomeAssistant, monkeypatch: pytest.MonkeyP
     return device.id
 
 
+@pytest.mark.parametrize(
+    ("service", "data"),
+    [
+        ("set_start_in", {}),
+        ("set_finish_in", {}),
+        ("set_start_in", {"start_in": "soon"}),
+        ("set_finish_in", {"finish_in": {"minutes": -5}}),
+        ("start_program", {"options": "not a mapping"}),
+    ],
+)
+async def test_service_data_is_validated(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, service: str, data: dict[str, Any]
+) -> None:
+    """Missing or malformed fields are refused before the handler runs."""
+    device_id = await _setup_with_finish_in(hass, monkeypatch)
+    with pytest.raises(probatio.Invalid):
+        await hass.services.async_call(
+            DOMAIN, service, {"device_id": device_id} | data, blocking=True
+        )
+
+
+async def test_service_needs_a_target(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An action without any target is refused before the handler runs."""
+    await _setup_with_finish_in(hass, monkeypatch)
+    with pytest.raises(probatio.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "set_start_in", {"start_in": {"minutes": 1}}, blocking=True
+        )
+
+
+async def test_service_on_unloaded_entry(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An action for an appliance whose entry isn't loaded raises a translated error."""
+    device_id = await _setup_with_finish_in(hass, monkeypatch)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+
+    with pytest.raises(ServiceValidationError) as exc_info:
+        await hass.services.async_call(
+            DOMAIN,
+            "set_start_in",
+            {"device_id": device_id, "start_in": {"minutes": 1}},
+            blocking=True,
+        )
+    assert exc_info.value.translation_key == "entry_not_loaded"
+
+
 async def test_set_finish_in_uses_the_library(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -703,23 +754,29 @@ async def test_set_finish_in_uses_the_library(
 
 
 @pytest.mark.parametrize(
-    ("error", "translation_key"),
+    ("error", "selected_program", "translation_key"),
     [
-        (AccessError("No program is selected"), "no_program_selected"),
-        (AccessError("The appliance didn't open a window"), "finish_in_not_writable"),
-        (ResponseError(541, "/ro/values"), "start_program_error"),
+        (AccessError("No program is selected"), None, "no_program_selected"),
+        (AccessError("The appliance didn't open a window"), ANY, "finish_in_not_writable"),
+        (ResponseError(541, "/ro/values"), ANY, "start_program_error"),
     ],
 )
 async def test_set_finish_in_errors(
     hass: HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
     error: Exception,
+    selected_program: object,
     translation_key: str,
 ) -> None:
-    """The library's errors come out as translated service errors."""
+    """The library's errors come out as translated service errors, told apart by state."""
     device_id = await _setup_with_finish_in(hass, monkeypatch)
     with (
         patch("home_disconnect.Appliance.set_finish_in", AsyncMock(side_effect=error)),
+        patch(
+            "home_disconnect.Appliance.selected_program",
+            new_callable=PropertyMock,
+            return_value=selected_program,
+        ),
         pytest.raises(ServiceValidationError) as exc_info,
     ):
         await hass.services.async_call(

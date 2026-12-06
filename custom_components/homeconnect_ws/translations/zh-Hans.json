@@ -25,10 +25,10 @@
       "already_configured": "This Appliance is already configured"
     },
     "abort": {
-      "auth_failed": "Authentication failed",
+      "invalid_auth": "Authentication failed",
+      "unknown": "意外错误",
       "reauth_successful": "Re-authentication successful",
       "invalid_profile_file": "Profile File is invalid",
-      "profile_file_parser_error": "Profile File is invalid: {error}",
       "appliance_not_in_profile_file": "Profile File dose not contain profile for this Appliance",
       "all_setup": "All Appliances in this Profile File are already setup"
     }

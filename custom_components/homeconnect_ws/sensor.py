@@ -1255,8 +1255,8 @@ class HCWiFI(HCEntity, SensorEntity):
         # Without this, the platform's SCAN_INTERVAL timer wouldn't fire the
         # first poll until a full interval after setup/reload - get a value
         # immediately instead of sitting at unknown for up to an hour. Scheduled
-        # rather than awaited: the /ni/info request has no timeout and would
-        # otherwise hold up the whole sensor platform setup.
+        # rather than awaited, so waiting for the /ni/info answer doesn't hold up
+        # the whole sensor platform setup.
         self.async_schedule_update_ha_state(force_refresh=True)
 
     @property
@@ -1303,8 +1303,8 @@ class HCIPAddress(HCEntity, SensorEntity):
         # Without this, the platform's SCAN_INTERVAL timer wouldn't fire the
         # first poll until a full interval after setup/reload - get a value
         # immediately instead of sitting at unknown for up to an hour. Scheduled
-        # rather than awaited: the /ni/info request has no timeout and would
-        # otherwise hold up the whole sensor platform setup.
+        # rather than awaited, so waiting for the /ni/info answer doesn't hold up
+        # the whole sensor platform setup.
         self.async_schedule_update_ha_state(force_refresh=True)
 
     @property

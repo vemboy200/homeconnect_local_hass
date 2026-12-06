@@ -25,10 +25,10 @@
       "already_configured": "Dette apparatet er allerede konfigurert"
     },
     "abort": {
-      "auth_failed": "Autentisering mislyktes",
+      "invalid_auth": "Autentisering mislyktes",
+      "unknown": "Uventet feil",
       "reauth_successful": "Ny autentisering vellykket",
       "invalid_profile_file": "Profilfilen er ugyldig",
-      "profile_file_parser_error": "Profilfilen er ugyldig: {error}",
       "appliance_not_in_profile_file": "Profilfilen inneholder ikke profil for dette apparatet",
       "all_setup": "Alle apparater i denne profilfilen er allerede satt opp"
     }

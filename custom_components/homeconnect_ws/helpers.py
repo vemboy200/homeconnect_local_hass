@@ -14,6 +14,7 @@ from home_disconnect import (
     ResponseError,
 )
 from home_disconnect.keys import OptionKey
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.service import async_extract_config_entry_ids
 
@@ -91,6 +92,12 @@ async def get_config_entry_from_call(
     for config_entry_id in config_entry_ids:
         config_entry = hass.config_entries.async_get_entry(config_entry_id)
         if config_entry is not None and config_entry.domain == DOMAIN:
+            if config_entry.state is not ConfigEntryState.LOADED:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="entry_not_loaded",
+                    translation_placeholders={"title": config_entry.title},
+                )
             return config_entry
     raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_appliance")
 

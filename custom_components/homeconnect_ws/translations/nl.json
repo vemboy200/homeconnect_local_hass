@@ -61,14 +61,14 @@
       "cannot_connect_automatic": "Automatische (mDNS) verbinding mislukt - voer het IP-adres of de hostnaam van je apparaat handmatig in"
     },
     "abort": {
-      "auth_failed": "Authenticatiefout",
+      "invalid_auth": "Authenticatiefout",
+      "unknown": "Onverwachte fout",
       "reauth_successful": "Herauthenticatie succesvol",
       "invalid_profile_file": "Profielbestand is onjuist",
-      "profile_file_parser_error": "Profielbestand is onjuist: {error}",
       "appliance_not_in_profile_file": "Profielbestand bevat geen profiel voor dit apparaat",
       "all_setup": "Alle apparaten in dit profielbestand zijn al ingesteld",
       "failed_to_write_profile_file": "Profielbestand kon niet worden opgeslagen",
-      "oauth_fetch_failed": "Kon de apparaatprofielen niet ophalen bij Home Connect: {error}",
+      "oauth_fetch_failed": "Kon de apparaatprofielen niet ophalen bij Home Connect",
       "reauth_entry_not_found": "De configuratie die opnieuw wordt geverifieerd, bestaat niet meer",
       "reconfigure_successful": "Opnieuw configureren gelukt",
       "invalid_discovery_info": "Het gevonden apparaat heeft zijn merk of type niet gemeld."
