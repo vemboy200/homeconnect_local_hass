@@ -140,7 +140,7 @@ async def test_reauth_auth_failed_wrong_key(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "auth_failed"
+    assert result["reason"] == "invalid_auth"
     appliance._close.assert_awaited_once()
     mock_setup_entry.assert_not_awaited()
 
@@ -176,7 +176,7 @@ async def test_reauth_auth_failed_binascii_error(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "auth_failed"
+    assert result["reason"] == "invalid_auth"
     appliance._close.assert_awaited_once()
     mock_setup_entry.assert_not_awaited()
 
@@ -285,8 +285,7 @@ async def test_reauth_invalid_config_parser(
         },
     )
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "profile_file_parser_error"
-    assert result["description_placeholders"] == {"error": "Test Error"}
+    assert result["reason"] == "invalid_profile_file"
     mock_setup_entry.assert_not_awaited()
 
 

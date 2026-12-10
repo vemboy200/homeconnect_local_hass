@@ -61,14 +61,14 @@
       "cannot_connect_automatic": "Automatische (mDNS) verbinding mislukt - voer het IP-adres of de hostnaam van je apparaat handmatig in"
     },
     "abort": {
-      "auth_failed": "Authenticatiefout",
+      "invalid_auth": "Authenticatiefout",
+      "unknown": "Onverwachte fout",
       "reauth_successful": "Herauthenticatie succesvol",
       "invalid_profile_file": "Profielbestand is onjuist",
-      "profile_file_parser_error": "Profielbestand is onjuist: {error}",
       "appliance_not_in_profile_file": "Profielbestand bevat geen profiel voor dit apparaat",
       "all_setup": "Alle apparaten in dit profielbestand zijn al ingesteld",
       "failed_to_write_profile_file": "Profielbestand kon niet worden opgeslagen",
-      "oauth_fetch_failed": "Kon de apparaatprofielen niet ophalen bij Home Connect: {error}",
+      "oauth_fetch_failed": "Kon de apparaatprofielen niet ophalen bij Home Connect",
       "reauth_entry_not_found": "De configuratie die opnieuw wordt geverifieerd, bestaat niet meer",
       "reconfigure_successful": "Opnieuw configureren gelukt",
       "invalid_discovery_info": "Het gevonden apparaat heeft zijn merk of type niet gemeld."
@@ -194,7 +194,7 @@
         "name": "Merklogo weergeven"
       },
       "switch_hob_energy_consumption_indication": {
-        "name": "Indicatie van het energieverbruik"
+        "name": "Weergave energieverbruik"
       },
       "switch_hob_hood_automatic_light_off": {
         "name": "Automatische uitschakeling verlichting afzuigkap"
@@ -1046,6 +1046,11 @@
           "cooking_oven_program_dish_recommendation_microwave_obstkuchenausruehrteigfein": "Gerecht: Fruittaartje van biscuitdeeg",
           "cooking_oven_program_dish_recommendation_microwave_ruehrkucheneinfach": "Gerecht: Biscuitgebak",
           "cooking_oven_program_dish_subsequentcooking": "Gerecht: Nagaren",
+          "cooking_oven_program_heatingmode_2dhotair": "2D Hetelucht",
+          "cooking_oven_program_dish_automatic_conv_microwave_pizzawiththinbaseonepizza": "Auto magnetron: pizza met dunne bodem, 1 pizza",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfresh": "Auto magnetron: verse groenten",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfrozen": "Auto magnetron: diepvriesgroenten",
+          "cooking_oven_program_dish_recommendation_conv_rolledshoulderwithoutbone": "Aanbeveling: opgerolde schouder zonder bot",
           "cooking_hob_program_dish_fryingsensor_aubergines": "Gerecht: Aubergines",
           "cooking_hob_program_dish_fryingsensor_bacon": "Gerecht: Spek",
           "cooking_hob_program_dish_fryingsensor_bechamelsauce": "Gerecht: Bechamelsaus",
@@ -1746,7 +1751,7 @@
           "rpm1500": "1500 tpm",
           "rpm1600": "1600 tpm",
           "rinsehold": "Spoelen vasthouden",
-          "auto": "Auto",
+          "auto": "Automatisch",
           "uloff": "UlOff",
           "ulhigh": "UlHigh",
           "max": "Max",
@@ -2036,6 +2041,11 @@
           "cooking_oven_program_dish_recommendation_microwave_obstkuchenausruehrteigfein": "Gerecht: Fruittaartje van biscuitdeeg",
           "cooking_oven_program_dish_recommendation_microwave_ruehrkucheneinfach": "Gerecht: Biscuitgebak",
           "cooking_oven_program_dish_subsequentcooking": "Gerecht: Nagaren",
+          "cooking_oven_program_heatingmode_2dhotair": "2D Hetelucht",
+          "cooking_oven_program_dish_automatic_conv_microwave_pizzawiththinbaseonepizza": "Auto magnetron: pizza met dunne bodem, 1 pizza",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfresh": "Auto magnetron: verse groenten",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfrozen": "Auto magnetron: diepvriesgroenten",
+          "cooking_oven_program_dish_recommendation_conv_rolledshoulderwithoutbone": "Aanbeveling: opgerolde schouder zonder bot",
           "cooking_hob_program_dish_fryingsensor_aubergines": "Gerecht: Aubergines",
           "cooking_hob_program_dish_fryingsensor_bacon": "Gerecht: Spek",
           "cooking_hob_program_dish_fryingsensor_bechamelsauce": "Gerecht: Bechamelsaus",

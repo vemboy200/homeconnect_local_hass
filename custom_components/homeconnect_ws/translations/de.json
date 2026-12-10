@@ -61,15 +61,15 @@
       "cannot_connect_automatic": "Automatische Verbindung (mDNS) fehlgeschlagen - geben Sie die IP-Adresse oder den Hostnamen Ihres Geräts manuell ein"
     },
     "abort": {
-      "auth_failed": "Authentifizierung fehlgeschlagen",
+      "invalid_auth": "Authentifizierung fehlgeschlagen",
+      "unknown": "Unerwarteter Fehler",
       "reauth_successful": "Erneute Authentifizierung war erfolgreich",
       "invalid_profile_file": "Profildatei ist ungültig",
-      "profile_file_parser_error": "Profildatei ist ungültig: {error}",
       "appliance_not_in_profile_file": "Profildatei enthält kein Profil für dieses Gerät",
       "all_setup": "Alle Geräte in dieser Profildatei sind bereits eingerichtet",
       "failed_to_write_profile_file": "Profildatei konnte nicht gespeichert werden",
       "reconfigure_successful": "Neukonfiguration erfolgreich",
-      "oauth_fetch_failed": "Geräteprofile konnten nicht von Home Connect abgerufen werden: {error}",
+      "oauth_fetch_failed": "Geräteprofile konnten nicht von Home Connect abgerufen werden",
       "reauth_entry_not_found": "Der neu zu authentifizierende Konfigurationseintrag existiert nicht mehr",
       "invalid_discovery_info": "Das gefundene Gerät hat seine Marke oder seinen Typ nicht angegeben."
     }
@@ -97,6 +97,9 @@
       "switch_intensiv_zone": {
         "name": "Intensivzone"
       },
+      "switch_vario_speed": {
+        "name": "VarioSpeed"
+      },
       "switch_vario_speed_plus": {
         "name": "Variospeed Plus"
       },
@@ -114,6 +117,9 @@
       },
       "switch_info_light": {
         "name": "Info-Licht"
+      },
+      "switch_gap_illumination": {
+        "name": "Gap Illumination"
       },
       "switch_multiple_beverages": {
         "name": "Mehrere Getränke"
@@ -210,6 +216,9 @@
       },
       "switch_hob_energy_consumption_indication": {
         "name": "Energieverbrauchsanzeige"
+      },
+      "switch_hob_automatic_zone_selection": {
+        "name": "Automatische Zonenwahl"
       },
       "switch_hob_hood_automatic_light_off": {
         "name": "Dunstabzugshaube Licht Aus Automatik"
@@ -564,6 +573,21 @@
       "binary_sensor_idos_unit_defect": {
         "name": "i-DOS Defekt"
       },
+      "binary_sensor_laundry_door_open": {
+        "name": "Tür offen"
+      },
+      "binary_sensor_supply_power_blacked_out": {
+        "name": "Stromausfall"
+      },
+      "binary_sensor_warm_water_absent": {
+        "name": "Kein Warmwasser"
+      },
+      "binary_sensor_circulation_pump_locked_rotor": {
+        "name": "Umwälzpumpe blockiert"
+      },
+      "binary_sensor_circulation_pump_max_torque": {
+        "name": "Umwälzpumpe überlastet"
+      },
       "binary_sensor_pump_error": {
         "name": "Pumpenfehler"
       },
@@ -626,6 +650,18 @@
       },
       "binary_sensor_oven_water_supply_closed": {
         "name": "Wasserzulauf geschlossen"
+      },
+      "binary_sensor_cooking_appliance_overheated": {
+        "name": "Überhitzt"
+      },
+      "binary_sensor_hob_iabo_temperature_too_high": {
+        "name": "Elektroniktemperatur zu hoch"
+      },
+      "binary_sensor_hob_operating_time_limit_reached": {
+        "name": "Betriebszeitbegrenzung erreicht"
+      },
+      "binary_sensor_hob_operating_voltage_error": {
+        "name": "Betriebsspannungsfehler"
       },
       "binary_sensor_cooking_appliance_module_error": {
         "name": "Fehler im Gerätemodul"
@@ -699,6 +735,12 @@
       "binary_sensor_temperature_alarm_chiller_common": {
         "name": "Temperaturalarm Chiller"
       },
+      "binary_sensor_temperature_alarm_chiller_left": {
+        "name": "Temperaturalarm Frischezone links"
+      },
+      "binary_sensor_temperature_alarm_chiller_right": {
+        "name": "Temperaturalarm Frischezone rechts"
+      },
       "binary_sensor_coffee_brewing_unit_missing": {
         "name": "Brüheinheit fehlt"
       },
@@ -768,13 +810,22 @@
           "oven_cavity_temperature_too_high": "Garraumtemperatur zu hoch",
           "program_aborted": "Programm abgebrochen",
           "pump_error": "Pumpenfehler",
+          "laundry_door_open": "Tür offen",
+          "supply_power_blacked_out": "Stromausfall",
+          "warm_water_absent": "Kein Warmwasser",
+          "circulation_pump_locked_rotor": "Umwälzpumpe blockiert",
+          "circulation_pump_max_torque": "Umwälzpumpe überlastet",
           "release_rinse_hold_pending": "Spülstopp freigeben ausstehend",
           "spin_abort": "Schleudern abgebrochen",
           "supply_voltage_too_low": "Versorgungsspannung niedrig",
           "water_level_too_high": "Wasserstand zu hoch",
           "customer_service_request": "Kundendienstanfrage",
           "oven_water_supply_closed": "Wasserzulauf geschlossen",
-          "cooking_appliance_module_error": "Fehler im Gerätemodul"
+          "cooking_appliance_module_error": "Fehler im Gerätemodul",
+          "cooking_appliance_overheated": "Überhitzt",
+          "hob_iabo_temperature_too_high": "Elektroniktemperatur zu hoch",
+          "hob_operating_time_limit_reached": "Betriebszeitbegrenzung erreicht",
+          "hob_operating_voltage_error": "Betriebsspannungsfehler"
         }
       },
       "sensor_stopwatch_time": {
@@ -1147,6 +1198,7 @@
           "cooking_oven_program_dish_recommendation_microwave_ruehrkucheneinfach": "Rührkuchen einfach",
           "cooking_oven_program_dish_subsequentcooking": "Nachgarprogramm",
           "cooking_oven_program_heatingmode_3dhotair": "3D Heißluft",
+          "cooking_oven_program_heatingmode_2dhotair": "2D Heißluft",
           "cooking_oven_program_heatingmode_bottomheating": "Unterhitze",
           "cooking_oven_program_heatingmode_desiccation": "Austrocknung",
           "cooking_oven_program_heatingmode_frozenheatupspecial": "Spezial-Aufheizen für Gefrorenes",
@@ -1361,6 +1413,7 @@
           "cooking_oven_program_dish_automatic_conv_microwave_partcookedbreadrollsorbaguettefrozen": "Automatik Mikrowelle: Aufbackbrötchen/Baguette (tiefgekühlt)",
           "cooking_oven_program_dish_automatic_conv_microwave_pizzathickcrust1slicefrozen": "Automatik Mikrowelle: Pizza dicker Boden, 1 Stück (tiefgekühlt)",
           "cooking_oven_program_dish_automatic_conv_microwave_pizzathincrust1slice": "Automatik Mikrowelle: Pizza dünner Boden, 1 Stück",
+          "cooking_oven_program_dish_automatic_conv_microwave_pizzawiththinbaseonepizza": "Automatik Mikrowelle: Pizza mit dünnem Boden, 1 Pizza",
           "cooking_oven_program_dish_automatic_conv_microwave_potatogratinrawingredients4cmdeep": "Automatik Mikrowelle: Kartoffelgratin, rohe Zutaten, 4 cm hoch",
           "cooking_oven_program_dish_automatic_conv_microwave_potatopocketsfilled": "Automatik Mikrowelle: Gefüllte Kartoffeltaschen",
           "cooking_oven_program_dish_automatic_conv_microwave_sirloinmedium": "Automatik Mikrowelle: Roastbeef (medium)",
@@ -1433,6 +1486,8 @@
           "cooking_oven_program_dish_automatic_microwave_steamkohlrabi": "Automatik Mikrowelle: Kohlrabi dämpfen",
           "cooking_oven_program_dish_automatic_microwave_steampeas": "Automatik Mikrowelle: Erbsen dämpfen",
           "cooking_oven_program_dish_automatic_microwave_steamzucchini": "Automatik Mikrowelle: Zucchini dämpfen",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfresh": "Automatik Mikrowelle: Gemüse, frisch",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfrozen": "Automatik Mikrowelle: Gemüse, tiefgekühlt",
           "cooking_oven_program_dish_automatic_microwave_warmupbabyfood": "Automatik Mikrowelle: Babynahrung erwärmen",
           "cooking_oven_program_dish_bakingsensor_applecakecovered": "Backsensor: Apfelkuchen (gedeckt)",
           "cooking_oven_program_dish_bakingsensor_applecakeopen": "Backsensor: Apfelkuchen (offen)",
@@ -1607,6 +1662,7 @@
           "cooking_oven_program_dish_recommendation_conv_blindbakepastrybase": "Empfehlung: Blindbacken Teigboden",
           "cooking_oven_program_dish_recommendation_conv_boerek": "Empfehlung: Börek",
           "cooking_oven_program_dish_recommendation_conv_bonlessrolledshoulder": "Empfehlung: Schweinerollbraten",
+          "cooking_oven_program_dish_recommendation_conv_rolledshoulderwithoutbone": "Empfehlung: Rollbraten aus der Schulter, ohne Knochen",
           "cooking_oven_program_dish_recommendation_conv_breadrolls": "Empfehlung: Brötchen",
           "cooking_oven_program_dish_recommendation_conv_breadrollsfrozen": "Empfehlung: Brötchen (tiefgekühlt)",
           "cooking_oven_program_dish_recommendation_conv_breastofvealstuffed": "Empfehlung: Kalbsbrust (gefüllt)",
@@ -2870,6 +2926,7 @@
           "cooking_oven_program_dish_recommendation_microwave_ruehrkucheneinfach": "Rührkuchen einfach",
           "cooking_oven_program_dish_subsequentcooking": "Nachgarprogramm",
           "cooking_oven_program_heatingmode_3dhotair": "3D Heißluft",
+          "cooking_oven_program_heatingmode_2dhotair": "2D Heißluft",
           "cooking_oven_program_heatingmode_bottomheating": "Unterhitze",
           "cooking_oven_program_heatingmode_desiccation": "Austrocknung",
           "cooking_oven_program_heatingmode_frozenheatupspecial": "Spezial-Aufheizen für Gefrorenes",
@@ -3084,6 +3141,7 @@
           "cooking_oven_program_dish_automatic_conv_microwave_partcookedbreadrollsorbaguettefrozen": "Automatik Mikrowelle: Aufbackbrötchen/Baguette (tiefgekühlt)",
           "cooking_oven_program_dish_automatic_conv_microwave_pizzathickcrust1slicefrozen": "Automatik Mikrowelle: Pizza dicker Boden, 1 Stück (tiefgekühlt)",
           "cooking_oven_program_dish_automatic_conv_microwave_pizzathincrust1slice": "Automatik Mikrowelle: Pizza dünner Boden, 1 Stück",
+          "cooking_oven_program_dish_automatic_conv_microwave_pizzawiththinbaseonepizza": "Automatik Mikrowelle: Pizza mit dünnem Boden, 1 Pizza",
           "cooking_oven_program_dish_automatic_conv_microwave_potatogratinrawingredients4cmdeep": "Automatik Mikrowelle: Kartoffelgratin, rohe Zutaten, 4 cm hoch",
           "cooking_oven_program_dish_automatic_conv_microwave_potatopocketsfilled": "Automatik Mikrowelle: Gefüllte Kartoffeltaschen",
           "cooking_oven_program_dish_automatic_conv_microwave_sirloinmedium": "Automatik Mikrowelle: Roastbeef (medium)",
@@ -3156,6 +3214,8 @@
           "cooking_oven_program_dish_automatic_microwave_steamkohlrabi": "Automatik Mikrowelle: Kohlrabi dämpfen",
           "cooking_oven_program_dish_automatic_microwave_steampeas": "Automatik Mikrowelle: Erbsen dämpfen",
           "cooking_oven_program_dish_automatic_microwave_steamzucchini": "Automatik Mikrowelle: Zucchini dämpfen",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfresh": "Automatik Mikrowelle: Gemüse, frisch",
+          "cooking_oven_program_dish_automatic_microwave_vegetablesfrozen": "Automatik Mikrowelle: Gemüse, tiefgekühlt",
           "cooking_oven_program_dish_automatic_microwave_warmupbabyfood": "Automatik Mikrowelle: Babynahrung erwärmen",
           "cooking_oven_program_dish_bakingsensor_applecakecovered": "Backsensor: Apfelkuchen (gedeckt)",
           "cooking_oven_program_dish_bakingsensor_applecakeopen": "Backsensor: Apfelkuchen (offen)",
@@ -3330,6 +3390,7 @@
           "cooking_oven_program_dish_recommendation_conv_blindbakepastrybase": "Empfehlung: Blindbacken Teigboden",
           "cooking_oven_program_dish_recommendation_conv_boerek": "Empfehlung: Börek",
           "cooking_oven_program_dish_recommendation_conv_bonlessrolledshoulder": "Empfehlung: Schweinerollbraten",
+          "cooking_oven_program_dish_recommendation_conv_rolledshoulderwithoutbone": "Empfehlung: Rollbraten aus der Schulter, ohne Knochen",
           "cooking_oven_program_dish_recommendation_conv_breadrolls": "Empfehlung: Brötchen",
           "cooking_oven_program_dish_recommendation_conv_breadrollsfrozen": "Empfehlung: Brötchen (tiefgekühlt)",
           "cooking_oven_program_dish_recommendation_conv_breastofvealstuffed": "Empfehlung: Kalbsbrust (gefüllt)",
@@ -4524,21 +4585,22 @@
         "state": {
           "off": "Aus",
           "uloff": "UlAus",
-          "rpm1000": "RPM1000",
+          "rpm1000": "1000 U/min",
           "ulhigh": "UlHoch",
-          "rpm1200": "RPM1200",
-          "rpm1400": "RPM1400",
-          "rpm1500": "RPM1500",
-          "rpm1600": "RPM1600",
+          "rpm1200": "1200 U/min",
+          "rpm1400": "1400 U/min",
+          "rpm1500": "1500 U/min",
+          "rpm1600": "1600 U/min",
           "auto": "Auto",
           "max": "Max",
           "ullow": "UlNiedrig",
-          "rpm400": "RPM400",
-          "rpm600": "RPM600",
-          "rpm700": "RPM700",
+          "rpm400": "400 U/min",
+          "rpm600": "600 U/min",
+          "rpm700": "700 U/min",
           "ulmedium": "UlMittel",
-          "rpm800": "RPM800",
-          "rpm900": "RPM900"
+          "rpm800": "800 U/min",
+          "rpm900": "900 U/min",
+          "rinsehold": "Spülstopp"
         }
       },
       "select_laundry_option_stains": {
@@ -4592,6 +4654,14 @@
           "plus3": "Plus 3"
         }
       },
+      "select_refrigerator_dispenser_function": {
+        "name": "Spenderfunktion",
+        "state": {
+          "cubes": "Eiswürfel",
+          "crushed": "Crushed Ice",
+          "water": "Wasser"
+        }
+      },
       "select_refrigerator_door_assistant_freezer_trigger": {
         "name": "Gefrierschrank-Türassistent Auslöser",
         "state": {
@@ -4610,6 +4680,28 @@
       },
       "select_chiller_common_preset": {
         "name": "Frischezone-Voreinstellung",
+        "state": {
+          "meatfish": "29°F 💧 (Meat/Fish)",
+          "fruit": "32°F 💧 (Fruit)",
+          "vegetables": "32°F 💧💧 (Vegetables)",
+          "beverages": "34°F 💧 (Beverages)",
+          "snacks": "40°F 💧 (Snacks/Misc.)",
+          "custom": "Benutzerdefiniert"
+        }
+      },
+      "select_chiller_left_preset": {
+        "name": "Frischezone links Voreinstellung",
+        "state": {
+          "meatfish": "29°F 💧 (Meat/Fish)",
+          "fruit": "32°F 💧 (Fruit)",
+          "vegetables": "32°F 💧💧 (Vegetables)",
+          "beverages": "34°F 💧 (Beverages)",
+          "snacks": "40°F 💧 (Snacks/Misc.)",
+          "custom": "Benutzerdefiniert"
+        }
+      },
+      "select_chiller_right_preset": {
+        "name": "Frischezone rechts Voreinstellung",
         "state": {
           "meatfish": "29°F 💧 (Meat/Fish)",
           "fruit": "32°F 💧 (Fruit)",
@@ -4670,6 +4762,14 @@
       },
       "select_hob_power_management": {
         "name": "Maximale Leistungsaufnahme"
+      },
+      "select_hob_timer_selection": {
+        "name": "Timer-Art",
+        "state": {
+          "switchofftimer": "Abschalt-Timer",
+          "eggtimer": "Kurzzeitwecker",
+          "countuptimer": "Stoppuhr"
+        }
       },
       "select_hob_buzzer_beep_level": {
         "name": "Signaltöne",
@@ -4954,6 +5054,12 @@
       "number_setpoint_chiller_common": {
         "name": "Frischezone-Temperatur"
       },
+      "number_setpoint_chiller_left": {
+        "name": "Frischezone links Temperatur"
+      },
+      "number_setpoint_chiller_right": {
+        "name": "Frischezone rechts Temperatur"
+      },
       "number_light_internal_brightness": {
         "name": "Innenbeleuchtung Helligkeit"
       },
@@ -5131,6 +5237,9 @@
     "not_appliance": {
       "message": "Kein Home-Connect-Gerät"
     },
+    "entry_not_loaded": {
+      "message": "{title} ist nicht geladen"
+    },
     "access_error": {
       "message": "Entität ist nicht zugänglich"
     },
@@ -5160,6 +5269,9 @@
     },
     "setup_cannot_connect_error": {
       "message": "Keine Verbindung zu {host} ({error}). Siehe {url}, falls sich das nicht von selbst behebt."
+    },
+    "setup_key_rejected": {
+      "message": "{host} hat die Verbindung mit dem gespeicherten Schlüssel abgelehnt. Meist wurde das Gerät in der Home Connect App neu gekoppelt und sein Profil muss aktualisiert werden, aber ein Gerät mit hängender lokaler Verbindung kann genauso aussehen. Siehe {url}."
     },
     "invalid_profile": {
       "message": "Das gespeicherte Geräteprofil kann nicht gelesen werden: {error}. Aktualisiere das Profil über das Menü „Neu konfigurieren“ der Integration."

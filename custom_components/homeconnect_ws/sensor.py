@@ -23,7 +23,12 @@ from homeassistant.const import (
 
 from .const import POWER_STATE
 from .entity import HCEntity
-from .entity_descriptions.common import door_state_count, program_names
+from .entity_descriptions.common import (
+    door_state_count,
+    favorite_name_settings,
+    program_labels,
+    program_names,
+)
 from .entity_descriptions.cooking import oven_status_cavities
 from .entity_descriptions.descriptions_definitions import (
     HCBinarySensorEntityDescription,
@@ -753,15 +758,6 @@ SENSOR_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             entity=StatusKey.COOKING_HOOD_CARBON_FILTER_SATURATION,
             native_unit_of_measurement=PERCENTAGE,
         ),
-        HCSensorEntityDescription(
-            key="sensor_oven_water_tank",
-            entities=[
-                StatusKey.COOKING_OVEN_WATER_TANK_UNPLUGGED,
-                StatusKey.COOKING_OVEN_WATER_TANK_EMPTY,
-            ],
-            device_class=SensorDeviceClass.ENUM,
-            options=["unplugged", "empty", "ok"],
-        ),
         # The heating mode an automatic dish uses. Gaggenau BO470112 and BS474112 report this
         # option with access "none" and only make it available while such a dish runs, so it
         # can only be read (upstream chris-mc1/homeconnect_local_hass#513)
@@ -894,6 +890,18 @@ SENSOR_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         ),
     ],
     "event_sensor": [
+        # Two status flags combined into one state, like the per-cavity water tank
+        # (generate_oven_water_tank). As a plain sensor it had no entity to read and
+        # always showed unknown.
+        HCSensorEntityDescription(
+            key="sensor_oven_water_tank",
+            entities=[
+                StatusKey.COOKING_OVEN_WATER_TANK_UNPLUGGED,
+                StatusKey.COOKING_OVEN_WATER_TANK_EMPTY,
+            ],
+            device_class=SensorDeviceClass.ENUM,
+            options=["unplugged", "empty", "ok"],
+        ),
         # Coffee machines
         HCSensorEntityDescription(
             key="sensor_water_tank",
@@ -1201,7 +1209,13 @@ class HCActiveProgram(HCSensor):
         runtime_data: HCData,
     ) -> None:
         super().__init__(entity_description, runtime_data)
-        self._attr_options = list((entity_description.mapping or {}).values())
+        self._mapping = entity_description.mapping or {}
+        # Favourites' names can arrive late or be renamed.
+        self._entities.extend(favorite_name_settings(runtime_data.appliance, self._mapping))
+
+    @property
+    def options(self) -> list[str]:
+        return list(program_labels(self._runtime_data.appliance, self._mapping).values())
 
     @property
     def native_value(self) -> str | None:
@@ -1209,11 +1223,9 @@ class HCActiveProgram(HCSensor):
             self._runtime_data.coordinator.expected_offline
         ):
             return None
-        if self._runtime_data.appliance.active_program:
-            mapping = self.entity_description.mapping or {}
-            if self._runtime_data.appliance.active_program.name in mapping:
-                return mapping[self._runtime_data.appliance.active_program.name]
-            return self._runtime_data.appliance.active_program.name
+        if active_program := self._runtime_data.appliance.active_program:
+            labels = program_labels(self._runtime_data.appliance, self._mapping)
+            return labels.get(active_program.name, active_program.name)
         return None
 
 
@@ -1243,8 +1255,8 @@ class HCWiFI(HCEntity, SensorEntity):
         # Without this, the platform's SCAN_INTERVAL timer wouldn't fire the
         # first poll until a full interval after setup/reload - get a value
         # immediately instead of sitting at unknown for up to an hour. Scheduled
-        # rather than awaited: the /ni/info request has no timeout and would
-        # otherwise hold up the whole sensor platform setup.
+        # rather than awaited, so waiting for the /ni/info answer doesn't hold up
+        # the whole sensor platform setup.
         self.async_schedule_update_ha_state(force_refresh=True)
 
     @property
@@ -1291,8 +1303,8 @@ class HCIPAddress(HCEntity, SensorEntity):
         # Without this, the platform's SCAN_INTERVAL timer wouldn't fire the
         # first poll until a full interval after setup/reload - get a value
         # immediately instead of sitting at unknown for up to an hour. Scheduled
-        # rather than awaited: the /ni/info request has no timeout and would
-        # otherwise hold up the whole sensor platform setup.
+        # rather than awaited, so waiting for the /ni/info answer doesn't hold up
+        # the whole sensor platform setup.
         self.async_schedule_update_ha_state(force_refresh=True)
 
     @property

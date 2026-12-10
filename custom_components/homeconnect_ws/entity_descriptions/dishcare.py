@@ -275,6 +275,11 @@ DISHCARE_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
             device_class=SwitchDeviceClass.SWITCH,
         ),
         HCSwitchEntityDescription(
+            key="switch_vario_speed",
+            entity=OptionKey.DISHCARE_DISHWASHER_VARIO_SPEED,
+            device_class=SwitchDeviceClass.SWITCH,
+        ),
+        HCSwitchEntityDescription(
             key="switch_vario_speed_plus",
             entity=OptionKey.DISHCARE_DISHWASHER_VARIO_SPEED_PLUS,
             device_class=SwitchDeviceClass.SWITCH,
@@ -320,6 +325,14 @@ DISHCARE_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
         HCSwitchEntityDescription(
             key="switch_info_light",
             entity=SettingKey.DISHCARE_DISHWASHER_INFO_LIGHT,
+            device_class=SwitchDeviceClass.SWITCH,
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
+        ),
+        # The light at the edge of the door that shows while a program runs.
+        HCSwitchEntityDescription(
+            key="switch_gap_illumination",
+            entity=SettingKey.DISHCARE_DISHWASHER_GAP_ILLUMINATION,
             device_class=SwitchDeviceClass.SWITCH,
             entity_category=EntityCategory.CONFIG,
             entity_registry_enabled_default=False,

@@ -122,7 +122,8 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
             # hiding the current value along with the control.
             available_access = (*available_access, Access.READ)
         return (
-            connected_or_expected_offline
+            super().available
+            and connected_or_expected_offline
             and entity_is_available(self._entity, available_access)
             and self._used_by_program()
         )

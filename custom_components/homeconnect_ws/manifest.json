@@ -4,10 +4,16 @@
   "after_dependencies": [
     "file_upload"
   ],
+  "categories": [
+    "appliances_cleaning"
+  ],
   "codeowners": [
     "@vemboy200"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [
     "http"
   ],
@@ -21,7 +27,7 @@
   ],
   "quality_scale": "platinum",
   "requirements": [
-    "home-disconnect==2.0.0b9"
+    "home-disconnect==2.0.0b12"
   ],
   "version": "0.0.0",
   "zeroconf": [

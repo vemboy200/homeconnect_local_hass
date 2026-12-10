@@ -25,12 +25,15 @@ from custom_components.homeconnect_ws.entity_descriptions import (
 )
 from custom_components.homeconnect_ws.entity_descriptions.common import (
     COMMON_ENTITY_DESCRIPTIONS,
+    favorite_name_settings,
     generate_door_binary_sensor,
     generate_power_select,
     generate_power_switch,
     generate_program,
     generate_start_button,
     generate_temperature_unit,
+    program_labels,
+    program_names,
 )
 from custom_components.homeconnect_ws.entity_descriptions.cooking import (
     generate_hood_light,
@@ -50,7 +53,7 @@ from custom_components.homeconnect_ws.sensor import (
 from home_disconnect import Access, Execution
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.switch import SwitchDeviceClass
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfTemperature
 
 from . import update_entity
 
@@ -402,14 +405,14 @@ PROGRAM = {
 async def test_program(mock_homeconnect_appliance: MockApplianceFactory) -> None:
     """Test dynamic Program."""
     appliance = await mock_homeconnect_appliance(description=PROGRAM)
-    # The names come from the values the appliance reports, not the profile's defaults.
+    # Favourites get a placeholder; their names are put on top while the entities run.
     appliance.entities.apply([{"uid": 101, "value": "Named Favorite"}, {"uid": 102, "value": ""}])
     assert generate_program(appliance) == HCSelectEntityDescription(
         key="select_program",
         entity="BSH.Common.Root.SelectedProgram",
         has_state_translation=False,
         mapping={
-            "BSH.Common.Program.Favorite.001": "Named Favorite",
+            "BSH.Common.Program.Favorite.001": "favorite_001",
             "BSH.Common.Program.Favorite.002": "favorite_002",
             "BSH.Common.Program.Program1": "bsh_common_program_program1",
         },
@@ -420,7 +423,7 @@ async def test_program(mock_homeconnect_appliance: MockApplianceFactory) -> None
         has_state_translation=False,
         device_class=SensorDeviceClass.ENUM,
         mapping={
-            "BSH.Common.Program.Favorite.001": "Named Favorite",
+            "BSH.Common.Program.Favorite.001": "favorite_001",
             "BSH.Common.Program.Favorite.002": "favorite_002",
             "BSH.Common.Program.Program1": "bsh_common_program_program1",
         },
@@ -430,6 +433,24 @@ async def test_program(mock_homeconnect_appliance: MockApplianceFactory) -> None
     appliance = await mock_homeconnect_appliance(description={})
     assert generate_program(appliance) is None
     assert generate_active_program(appliance) is None
+
+
+async def test_program_labels(mock_homeconnect_appliance: MockApplianceFactory) -> None:
+    """Favourites show their current name; a taken or blank name doesn't replace the label."""
+    appliance = await mock_homeconnect_appliance(description=PROGRAM)
+    mapping = program_names(appliance)
+    assert program_labels(appliance, mapping) == mapping
+    # A name that arrives after setup, and a blank one.
+    appliance.entities.apply([{"uid": 101, "value": "Latte"}, {"uid": 102, "value": "  "}])
+    assert program_labels(appliance, mapping) == {
+        "BSH.Common.Program.Favorite.001": "Latte",
+        "BSH.Common.Program.Favorite.002": "favorite_002",
+        "BSH.Common.Program.Program1": "bsh_common_program_program1",
+    }
+    # Two favourites with the same name: the second gets its slot number.
+    appliance.entities.apply([{"uid": 102, "value": "Latte"}])
+    assert program_labels(appliance, mapping)["BSH.Common.Program.Favorite.002"] == "Latte (002)"
+    assert [setting.uid for setting in favorite_name_settings(appliance, mapping)] == [101, 102]
 
 
 async def test_start_button_created_when_execution_not_yet_populated(
@@ -619,6 +640,7 @@ async def test_internal_light(mock_homeconnect_appliance: MockApplianceFactory) 
         key="light_internal",
         entity="Refrigeration.Common.Setting.Light.Internal.Power",
         brightness_entity="Refrigeration.Common.Setting.Light.Internal.Brightness",
+        entity_category=EntityCategory.CONFIG,
     )
 
     # Power only
@@ -627,6 +649,7 @@ async def test_internal_light(mock_homeconnect_appliance: MockApplianceFactory) 
     assert generate_internal_light(appliance) == HCLightEntityDescription(
         key="light_internal",
         entity="Refrigeration.Common.Setting.Light.Internal.Power",
+        entity_category=EntityCategory.CONFIG,
     )
 
     # Fixed power: the light can't be switched
@@ -635,6 +658,7 @@ async def test_internal_light(mock_homeconnect_appliance: MockApplianceFactory) 
     appliance = await mock_homeconnect_appliance(description=fixed)
     assert generate_internal_light(appliance) is None
     assert generate_internal_light_brightness(appliance).entity_registry_enabled_default
+    assert generate_internal_light_brightness(appliance).entity_category == EntityCategory.CONFIG
 
     # No internal light
     appliance = await mock_homeconnect_appliance(description={})
@@ -1042,3 +1066,65 @@ def test_with_no_known_names() -> None:
     )
 
     assert entity_descriptions._available_description("switch", description, {"Other"}) is None
+
+
+def test_sensor_descriptions_shape() -> None:
+    """
+    Sensors read one entity and event sensors combine several.
+
+    sensor_oven_water_tank was a plain sensor with only `entities`, so it had
+    nothing to read and always showed unknown (chris-mc1/homeconnect_local_hass#557).
+    """
+    wrong = []
+    for description_type, descriptions in entity_descriptions.get_all_entity_description().items():
+        for description in descriptions:
+            if callable(description):
+                continue
+            if description_type == "sensor" and not description.entity:
+                wrong.append(f"sensor {description.key} has no entity")
+            if description_type == "event_sensor" and not description.entities:
+                wrong.append(f"event_sensor {description.key} has no entities")
+
+    assert wrong == []
+
+
+async def test_dispenser_function_select(
+    mock_homeconnect_appliance: MockApplianceFactory,
+) -> None:
+    """A fridge with an ice and water dispenser gets a select for its mode (Bosch B36CD50SNS)."""
+    appliance = await mock_homeconnect_appliance(
+        description={
+            "setting": [
+                {
+                    "uid": 0x5102,
+                    "name": "Refrigeration.Common.Setting.Dispenser.Function",
+                    "access": Access.READ_WRITE,
+                    "available": True,
+                    "enumeration": {"1": "Cubes", "2": "Crushed", "3": "Water"},
+                },
+            ]
+        }
+    )
+    selects = entity_descriptions.get_available_entities(appliance)["select"]
+    keys = [description.key for description in selects]
+    assert keys == ["select_refrigerator_dispenser_function"]
+
+
+async def test_dishwasher_gap_illumination_switch(
+    mock_homeconnect_appliance: MockApplianceFactory,
+) -> None:
+    """A dishwasher with gap illumination gets a switch (NEFF S297TCX00E, Bosch SMH4ECX14E)."""
+    appliance = await mock_homeconnect_appliance(
+        description={
+            "setting": [
+                {
+                    "uid": 0x111C,
+                    "name": "Dishcare.Dishwasher.Setting.GapIllumination",
+                    "access": Access.READ_WRITE,
+                    "available": True,
+                },
+            ]
+        }
+    )
+    switches = entity_descriptions.get_available_entities(appliance)["switch"]
+    assert [description.key for description in switches] == ["switch_gap_illumination"]

@@ -6,6 +6,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Never
 
+import homeassistant.helpers.config_validation as cv
 import probatio
 from home_disconnect import AccessError, Entity, RemoteStartNotAllowedError, ResponseError
 from home_disconnect.keys import OptionKey
@@ -42,17 +43,31 @@ from .helpers import (
 from .profile_storage import load_description_files, remove_description_files
 
 if TYPE_CHECKING:
-    from datetime import datetime
+    from datetime import datetime, timedelta
 
     from home_disconnect import Appliance
     from home_disconnect.account import Region
     from home_disconnect.entities import Program
     from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceResponse
     from homeassistant.helpers.typing import ConfigType
+    from typing_extensions import TypedDict
 
     from .entity_descriptions import _EntityDescriptionsType
 
+    class _OptionalDeviceInfo(TypedDict, total=False, closed=True):
+        """Appliance metadata that may be missing from the device profile."""
+
+        connections: set[tuple[str, str]]
+        manufacturer: str
+        name: str
+
+
 _LOGGER = logging.getLogger(__name__)
+
+ATTR_START_IN = "start_in"
+ATTR_FINISH_IN = "finish_in"
+ATTR_PROGRAM = "program"
+ATTR_OPTIONS = "options"
 
 CONFIG_SCHEMA = probatio.Schema(
     {
@@ -75,6 +90,7 @@ class HCData:
     available_entity_descriptions: _EntityDescriptionsType
     coordinator: HomeConnectCoordinator
     delay_start: DelayStart = field(default_factory=DelayStart)
+    device_name: str | None = None
 
 
 @dataclass
@@ -136,12 +152,31 @@ def _program_to_start(appliance: Appliance, name: str | None) -> Program | None:
     return program
 
 
-def _duration_to_seconds(data: dict[str, Any]) -> int:
-    return (
-        int(data.get("hours", 0)) * 3600
-        + int(data.get("minutes", 0)) * 60
-        + int(data.get("seconds", 0))
+_DURATION = probatio.All(cv.time_period_dict, cv.positive_timedelta)
+
+
+def _target_schema(fields: dict[Any, Any]) -> probatio.All[Any]:
+    """Validate the action's fields; any standard target picks the appliance."""
+    return probatio.All(
+        probatio.Schema({**cv.ENTITY_SERVICE_FIELDS, **fields}),
+        cv.has_at_least_one_key(*cv.ENTITY_SERVICE_FIELDS),
     )
+
+
+START_PROGRAM_SCHEMA = _target_schema(
+    {
+        probatio.Optional(ATTR_START_IN): _DURATION,
+        probatio.Optional(ATTR_FINISH_IN): _DURATION,
+        probatio.Optional(ATTR_PROGRAM): cv.string,
+        probatio.Optional(ATTR_OPTIONS): probatio.Schema({cv.string: object}),
+    }
+)
+SET_START_IN_SCHEMA = _target_schema({probatio.Required(ATTR_START_IN): _DURATION})
+SET_FINISH_IN_SCHEMA = _target_schema({probatio.Required(ATTR_FINISH_IN): _DURATION})
+
+
+def _duration_to_seconds(duration: timedelta) -> int:
+    return int(duration.total_seconds())
 
 
 async def _set_value_or_raise(entity: Entity, relative_time_in_seconds: int) -> None:
@@ -165,22 +200,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
         options: dict[Entity | str | int, Any] = {}
         appliance = config_entry.runtime_data.appliance
-        if "start_in" in call.data:
+        if ATTR_START_IN in call.data:
             entity = _get_entity_or_raise(
                 appliance, OptionKey.BSH_COMMON_START_IN_RELATIVE, "start_in_not_available"
             )
-            options[entity] = _duration_to_seconds(call.data["start_in"])
+            options[entity] = _duration_to_seconds(call.data[ATTR_START_IN])
 
-        if "finish_in" in call.data:
+        if ATTR_FINISH_IN in call.data:
             entity = _get_entity_or_raise(
                 appliance, OptionKey.BSH_COMMON_FINISH_IN_RELATIVE, "finish_in_not_available"
             )
-            options[entity] = _duration_to_seconds(call.data["finish_in"])
+            options[entity] = _duration_to_seconds(call.data[ATTR_FINISH_IN])
 
-        for name, value in call.data.get("options", {}).items():
+        for name, value in call.data.get(ATTR_OPTIONS, {}).items():
             options[_get_entity_or_raise(appliance, name, "option_not_available")] = value
 
-        program = _program_to_start(appliance, call.data.get("program"))
+        program = _program_to_start(appliance, call.data.get(ATTR_PROGRAM))
         if program:
             try:
                 # The library adds the program's known option values (or a full set, for
@@ -188,7 +223,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 # options: that's how start-only programs start, and a hood's VentingLevel is
                 # ignored when written to a running program (upstream #496).
                 await appliance.start_program(
-                    program, options=options, include_current_options="program" not in call.data
+                    program, options=options, include_current_options=ATTR_PROGRAM not in call.data
                 )
             except RemoteStartNotAllowedError:
                 raise remote_start_error(config_entry.runtime_data) from None
@@ -209,7 +244,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             _get_entity_or_raise(
                 appliance, OptionKey.BSH_COMMON_START_IN_RELATIVE, "start_in_not_available"
             ),
-            _duration_to_seconds(call.data["start_in"]),
+            _duration_to_seconds(call.data[ATTR_START_IN]),
         )
         return None
 
@@ -220,21 +255,32 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         _get_entity_or_raise(
             appliance, OptionKey.BSH_COMMON_FINISH_IN_RELATIVE, "finish_in_not_available"
         )
-        seconds = _duration_to_seconds(call.data["finish_in"])
+        seconds = _duration_to_seconds(call.data[ATTR_FINISH_IN])
         try:
             # Includes the fallback for appliances that only accept
             # FinishInRelative together with the active program (issue #384).
             await appliance.set_finish_in(seconds)
         except ResponseError as exc:
             _raise_start_error(exc)
-        except AccessError as exc:
-            key = "no_program_selected" if "No program" in str(exc) else "finish_in_not_writable"
+        except AccessError:
+            # The appliance's state tells the two cases apart, not the error's text.
+            key = (
+                "no_program_selected"
+                if appliance.selected_program is None
+                else "finish_in_not_writable"
+            )
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key=key) from None
         return None
 
-    hass.services.async_register(DOMAIN, "start_program", handle_start_program)
-    hass.services.async_register(DOMAIN, "set_start_in", handle_set_start_in)
-    hass.services.async_register(DOMAIN, "set_finish_in", handle_set_finish_in)
+    hass.services.async_register(
+        DOMAIN, "start_program", handle_start_program, schema=START_PROGRAM_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "set_start_in", handle_set_start_in, schema=SET_START_IN_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "set_finish_in", handle_set_finish_in, schema=SET_FINISH_IN_SCHEMA
+    )
     return True
 
 
@@ -286,6 +332,15 @@ async def async_setup_entry(
     appliance = coordinator.appliance
     if config_entry.unique_id is None:
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="missing_unique_id")
+    device_info_fields: _OptionalDeviceInfo = {}
+    if mac := appliance.info.get("mac"):
+        device_info_fields["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
+    if brand := appliance.info.get("brand"):
+        manufacturer = brand.capitalize()
+        device_info_fields["manufacturer"] = manufacturer
+        if type_ := appliance.info.get("type"):
+            device_info_fields["name"] = f"{manufacturer} {type_}"
+
     device_info = DeviceInfo(
         hw_version=appliance.info.get("hwVersion"),
         identifiers={(DOMAIN, config_entry.unique_id)},
@@ -296,16 +351,8 @@ async def async_setup_entry(
         model_id=appliance.info.get("eNumber") or appliance.info.get("vib"),
         serial_number=appliance.info.get("serialNumber"),
         sw_version=appliance.info.get("swVersion"),
+        **device_info_fields,
     )
-
-    if mac := appliance.info.get("mac"):
-        device_info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
-
-    if brand := appliance.info.get("brand"):
-        device_info["manufacturer"] = brand.capitalize()
-
-    if (type_ := appliance.info.get("type")) and brand:
-        device_info["name"] = f"{brand.capitalize()} {type_}"
 
     if power_state_range := config_entry.data.get(CONF_POWER_STATE_RANGE):
         # So the power switch or select matches what the appliance accepts, before it connects
@@ -316,6 +363,7 @@ async def async_setup_entry(
     config_entry.runtime_data = HCData(
         appliance=appliance,
         device_info=device_info,
+        device_name=device_info_fields.get("name"),
         available_entity_descriptions=available_entities,
         coordinator=coordinator,
     )

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import ANY, AsyncMock, PropertyMock, patch
 
+import probatio
 import pytest
 from custom_components.homeconnect_ws import coordinator
 from custom_components.homeconnect_ws.const import (
@@ -22,6 +23,7 @@ from custom_components.homeconnect_ws.const import (
 from home_disconnect import (
     AccessError,
     Appliance,
+    AuthenticationError,
     ConnectionFailedError,
     ConnectionState,
     RemoteStartNotAllowedError,
@@ -76,6 +78,7 @@ async def test_load_unload_entry(
         app_name="Homeassistant",
         app_id="Test_Device_ID",
         on_connection_state=ANY,
+        on_connect_error=ANY,
         reconnect_max_delay=RECONNECT_MAX_DELAY,
         info=MOCK_APPLIANCE_INFO,
     )
@@ -433,6 +436,61 @@ async def test_setup_entry_non_laundry_retries_transient_connect_failure(
     assert appliance.session.connect.await_count == 2
 
 
+async def test_setup_entry_rejected_key_starts_reauth(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An appliance that rejects the stored key on every setup attempt asks for a new profile."""
+    monkeypatch.setattr(coordinator, "SETUP_CONNECT_RETRY_DELAY", 0)
+    appliance = make_appliance(DEVICE_DESCRIPTION)
+    appliance.session.connect = AsyncMock(side_effect=AuthenticationError)
+    monkeypatch.setattr(coordinator, "Appliance", appliance_class(appliance))
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=MOCK_CONFIG_DATA,
+        unique_id=MOCK_TLS_DEVICE_ID,
+    )
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+    assert flows[0]["context"]["entry_id"] == entry.entry_id
+
+
+async def test_setup_entry_one_rejected_key_is_retried(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    A single rejected key at setup doesn't start reauth.
+
+    A TLS appliance that resets the connection during the handshake counts as rejecting the
+    key, and so can a one-off network glitch.
+    """
+    monkeypatch.setattr(coordinator, "SETUP_CONNECT_RETRY_DELAY", 0)
+    appliance = make_appliance(DEVICE_DESCRIPTION)
+    appliance.session.connect = AsyncMock(side_effect=[AuthenticationError, ConnectionFailedError])
+    monkeypatch.setattr(coordinator, "Appliance", appliance_class(appliance))
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=MOCK_CONFIG_DATA,
+        unique_id=MOCK_TLS_DEVICE_ID,
+    )
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
+
+
 async def test_laundry_reconnects_through_the_library_with_a_short_wait(
     hass: HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
@@ -630,6 +688,56 @@ async def _setup_with_finish_in(hass: HomeAssistant, monkeypatch: pytest.MonkeyP
     return device.id
 
 
+@pytest.mark.parametrize(
+    ("service", "data"),
+    [
+        ("set_start_in", {}),
+        ("set_finish_in", {}),
+        ("set_start_in", {"start_in": "soon"}),
+        ("set_finish_in", {"finish_in": {"minutes": -5}}),
+        ("start_program", {"options": "not a mapping"}),
+    ],
+)
+async def test_service_data_is_validated(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, service: str, data: dict[str, Any]
+) -> None:
+    """Missing or malformed fields are refused before the handler runs."""
+    device_id = await _setup_with_finish_in(hass, monkeypatch)
+    with pytest.raises(probatio.Invalid):
+        await hass.services.async_call(
+            DOMAIN, service, {"device_id": device_id} | data, blocking=True
+        )
+
+
+async def test_service_needs_a_target(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An action without any target is refused before the handler runs."""
+    await _setup_with_finish_in(hass, monkeypatch)
+    with pytest.raises(probatio.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "set_start_in", {"start_in": {"minutes": 1}}, blocking=True
+        )
+
+
+async def test_service_on_unloaded_entry(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An action for an appliance whose entry isn't loaded raises a translated error."""
+    device_id = await _setup_with_finish_in(hass, monkeypatch)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+
+    with pytest.raises(ServiceValidationError) as exc_info:
+        await hass.services.async_call(
+            DOMAIN,
+            "set_start_in",
+            {"device_id": device_id, "start_in": {"minutes": 1}},
+            blocking=True,
+        )
+    assert exc_info.value.translation_key == "entry_not_loaded"
+
+
 async def test_set_finish_in_uses_the_library(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -646,23 +754,29 @@ async def test_set_finish_in_uses_the_library(
 
 
 @pytest.mark.parametrize(
-    ("error", "translation_key"),
+    ("error", "selected_program", "translation_key"),
     [
-        (AccessError("No program is selected"), "no_program_selected"),
-        (AccessError("The appliance didn't open a window"), "finish_in_not_writable"),
-        (ResponseError(541, "/ro/values"), "start_program_error"),
+        (AccessError("No program is selected"), None, "no_program_selected"),
+        (AccessError("The appliance didn't open a window"), ANY, "finish_in_not_writable"),
+        (ResponseError(541, "/ro/values"), ANY, "start_program_error"),
     ],
 )
 async def test_set_finish_in_errors(
     hass: HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
     error: Exception,
+    selected_program: object,
     translation_key: str,
 ) -> None:
-    """The library's errors come out as translated service errors."""
+    """The library's errors come out as translated service errors, told apart by state."""
     device_id = await _setup_with_finish_in(hass, monkeypatch)
     with (
         patch("home_disconnect.Appliance.set_finish_in", AsyncMock(side_effect=error)),
+        patch(
+            "home_disconnect.Appliance.selected_program",
+            new_callable=PropertyMock,
+            return_value=selected_program,
+        ),
         pytest.raises(ServiceValidationError) as exc_info,
     ):
         await hass.services.async_call(
@@ -691,6 +805,7 @@ async def test_start_program_remote_start_not_allowed(
             DOMAIN, "start_program", {"device_id": device_id}, blocking=True
         )
     assert exc_info.value.translation_key == "remote_start_not_allowed"
+    assert exc_info.value.translation_placeholders == {"device_name": "Fake_brand HomeAppliance"}
 
 
 async def test_start_program_named_with_options(
