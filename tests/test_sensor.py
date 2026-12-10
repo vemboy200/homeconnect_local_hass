@@ -526,6 +526,7 @@ async def test_laundry_load_placeholders(
 
 
 ESTIMATED_TOTAL_PROGRAM_TIME = 531
+REMAINING_PROGRAM_TIME_AUTO_COUNTING = 5900
 POWER_OFF = 1
 POWER_ON = 2
 
@@ -662,6 +663,41 @@ async def test_remaining_time_of_selected_program_follows_power(
     await hass.async_block_till_done()
 
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+
+async def test_remaining_time_auto_counting(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test remaining time shows whether the appliance counts it down itself (fork #313)."""
+    description = deepcopy(DISHWASHER_DESCRIPTION)
+    description["option"].append(
+        {
+            "uid": REMAINING_PROGRAM_TIME_AUTO_COUNTING,
+            "name": "BSH.Common.Option.RemainingProgramTime.AutoCounting",
+            "available": True,
+            "access": Access.READ,
+        }
+    )
+    appliance = await _setup_dishwasher(
+        hass,
+        monkeypatch,
+        description,
+        [
+            {"uid": 539, "value": POWER_ON},
+            {"uid": 552, "value": 3},
+            {"uid": 544, "value": 485},  # RemainingProgramTime
+            {"uid": REMAINING_PROGRAM_TIME_AUTO_COUNTING, "value": True},
+        ],
+    )
+    entity_id = "sensor.fake_brand_dishwasher_remaining_program_time"
+    assert hass.states.get(entity_id).attributes["Auto Counting"] is True
+
+    await update_entity(
+        appliance.entities.by_uid[REMAINING_PROGRAM_TIME_AUTO_COUNTING], {"value": False}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).attributes["Auto Counting"] is False
 
 
 async def test_oven_used_heating_mode(
