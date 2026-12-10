@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING, Any
 
 from home_disconnect.entities import Access, Option
 from home_disconnect.keys import SettingKey
+from homeassistant.components.number import NumberEntity
+from homeassistant.components.select import SelectEntity
+from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import UnitOfTemperature
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -85,7 +88,7 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
             for extra_attribute in entity_description.extra_attributes:
                 if extra_attribute["entity"] in self._runtime_data.appliance.entities:
                     self._extra_attributes.append(extra_attribute)
-        if isinstance(self._entity, Option):
+        if self._follows_program_options:
             # Whether an option is available depends on the selected and the active program
             appliance_entities = self._runtime_data.appliance.entities
             for program_root in (
@@ -124,6 +127,18 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
             and self._used_by_program()
         )
 
+    @property
+    def _follows_program_options(self) -> bool:
+        """
+        Return whether this entity sets an option, so the program decides if it can be used.
+
+        Not for entities that only read one: real profiles often don't list status options
+        like the remaining time for a program that reports them while it runs.
+        """
+        return isinstance(self._entity, Option) and isinstance(
+            self, NumberEntity | SelectEntity | SwitchEntity
+        )
+
     def _used_by_program(self) -> bool:
         """
         Return False if the active (or else the selected) program doesn't use this option.
@@ -133,7 +148,7 @@ class HCEntity(CoordinatorEntity[HomeConnectCoordinator], Entity):
         set while that program is selected or runs. Without a program, or for a program that
         lists no options, nothing changes.
         """
-        if not isinstance(self._entity, Option):
+        if not self._follows_program_options:
             return True
         appliance = self._runtime_data.appliance
         program = appliance.active_program or appliance.selected_program
