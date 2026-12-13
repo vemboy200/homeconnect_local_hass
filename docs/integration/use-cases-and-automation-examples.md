@@ -104,12 +104,14 @@ actions:
 </details>
 
 ### Start a program when electricity is cheap
-[comment]: <> ( Also also stolen directly from the Core Home Connect integration)
+[comment]: <> ( Adapted from the Core Home Connect integration)
 Because electricity is typically cheaper at night, this automation will activate the silent mode when starting the program at night.
 
 - **Trigger**: `sensor.electricity_price` drops to `"0.10"`.
 - **Conditions**: `sensor.diswasher_door` is `closed`.
-- **Actions**: `home_connect.set_program_and_options` — between `22:00` and `06:00`, starts the Eco 50 program with silent mode on; otherwise starts it without silent mode.
+- **Actions**: `homeconnect_ws.start_program` — between `22:00` and `06:00`, starts the Eco 50 program with silent mode on; otherwise starts it without silent mode.
+
+`homeconnect_ws.start_program` is this integration's version of the cloud integration's `home_connect.set_program_and_options`. `program` takes the program's full key, and `options` takes option keys with their values. The keys are listed in the integration's diagnostics. For the program that's already selected, leave `program` out and it starts with the current options. More in [other stuff](other-stuff.md).
 
 <details>
 <summary>YAML example for starting a program when electricity is cheap</summary>
@@ -131,18 +133,17 @@ actions:
         after: '22:00:00'
         before: '06:00:00'
     then:
-      - action: home_connect.set_program_and_options
+      - action: homeconnect_ws.start_program
         data:
           device_id: "your_device_id"
-          affects_to: "active_program"
-          program: "dishcare_dishwasher_program_eco_50"
-          dishcare_dishwasher_option_silence_on_demand: true
+          program: "Dishcare.Dishwasher.Program.Eco50"
+          options:
+            Dishcare.Dishwasher.Option.SilenceOnDemand: true
     else:
-      - action: home_connect.set_program_and_options
+      - action: homeconnect_ws.start_program
         data:
           device_id: "your_device_id"
-          affects_to: "active_program"
-          program: "dishcare_dishwasher_program_eco_50"
+          program: "Dishcare.Dishwasher.Program.Eco50"
 ```
 </details>
 

@@ -25,10 +25,10 @@
       "already_configured": "Questo apparecchio è già configurato"
     },
     "abort": {
-      "auth_failed": "Autenticazione fallita",
+      "invalid_auth": "Autenticazione fallita",
+      "unknown": "Errore imprevisto",
       "reauth_successful": "Re-autenticazione avvenuta con successo",
       "invalid_profile_file": "Il Profile File non è valido",
-      "profile_file_parser_error": "Il Profile File non è valido: {error}",
       "appliance_not_in_profile_file": "Il Profile File non contiene un profilo per questo appareccho",
       "all_setup": "Tutti gli apparecchi in questo Profile File sono già impostati"
     }

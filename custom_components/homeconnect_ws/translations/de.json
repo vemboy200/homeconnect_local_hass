@@ -61,15 +61,15 @@
       "cannot_connect_automatic": "Automatische Verbindung (mDNS) fehlgeschlagen - geben Sie die IP-Adresse oder den Hostnamen Ihres Geräts manuell ein"
     },
     "abort": {
-      "auth_failed": "Authentifizierung fehlgeschlagen",
+      "invalid_auth": "Authentifizierung fehlgeschlagen",
+      "unknown": "Unerwarteter Fehler",
       "reauth_successful": "Erneute Authentifizierung war erfolgreich",
       "invalid_profile_file": "Profildatei ist ungültig",
-      "profile_file_parser_error": "Profildatei ist ungültig: {error}",
       "appliance_not_in_profile_file": "Profildatei enthält kein Profil für dieses Gerät",
       "all_setup": "Alle Geräte in dieser Profildatei sind bereits eingerichtet",
       "failed_to_write_profile_file": "Profildatei konnte nicht gespeichert werden",
       "reconfigure_successful": "Neukonfiguration erfolgreich",
-      "oauth_fetch_failed": "Geräteprofile konnten nicht von Home Connect abgerufen werden: {error}",
+      "oauth_fetch_failed": "Geräteprofile konnten nicht von Home Connect abgerufen werden",
       "reauth_entry_not_found": "Der neu zu authentifizierende Konfigurationseintrag existiert nicht mehr",
       "invalid_discovery_info": "Das gefundene Gerät hat seine Marke oder seinen Typ nicht angegeben."
     }
@@ -5236,6 +5236,9 @@
     },
     "not_appliance": {
       "message": "Kein Home-Connect-Gerät"
+    },
+    "entry_not_loaded": {
+      "message": "{title} ist nicht geladen"
     },
     "access_error": {
       "message": "Entität ist nicht zugänglich"

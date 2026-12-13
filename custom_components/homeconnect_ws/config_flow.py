@@ -326,19 +326,16 @@ class HomeConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                     session, token.access_token, self._region
                 )
             except AccountError as err:
-                _LOGGER.debug("Legacy OAuth flow failed: %s", err)
-                return self.async_abort(
-                    reason="oauth_fetch_failed", description_placeholders={"error": str(err)}
-                )
-            except Exception as err:
-                # A genuinely unexpected failure here (a cloud API response
-                # shape neither of the above expects, a library bug, ...)
-                # would otherwise reach the user as HA's generic "Unknown
-                # error" with no way to tell what actually happened.
+                # The translated message can't carry the library's text, so the
+                # log is the only place the user sees why the sign-in failed.
+                _LOGGER.warning("Home Connect sign-in failed: %s", err)
+                return self.async_abort(reason="oauth_fetch_failed")
+            except Exception:
+                # A genuinely unexpected failure (a cloud API response shape
+                # the library doesn't expect, a library bug, ...): the
+                # traceback goes to the log, the user gets the standard error.
                 _LOGGER.exception("Unexpected error during legacy OAuth flow")
-                return self.async_abort(
-                    reason="oauth_fetch_failed", description_placeholders={"error": str(err)}
-                )
+                return self.async_abort(reason="unknown")
             if self.global_config:
                 self.global_config.legacy_oauth_cache = LegacyOAuthCache(
                     region=self._region,
@@ -381,12 +378,10 @@ class HomeConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                             self.data[CONF_AES_IV] = None
                             _LOGGER.info("PSK override")
 
-            except ProfileError as exc:
-                return self.async_abort(
-                    reason="profile_file_parser_error",
-                    description_placeholders={"error": str(exc)},
-                )
-            except (KeyError, ValueError):
+            except (ProfileError, KeyError, ValueError) as err:
+                # The translated message can't carry the parser's text, so the
+                # log is the only place the user sees what is wrong with the file.
+                _LOGGER.warning("Could not read the profile file: %r", err)
                 return self.async_abort(reason="invalid_profile_file")
 
             if not self.errors:
@@ -485,12 +480,13 @@ class HomeConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                 # the only other place a unique_id gets set.
                 await self.async_set_unique_id(appliance.info["deviceID"])
 
-        except (BinasciiError, AuthenticationError) as ex:
-            _LOGGER.debug("validate_config failed: %s", ex)
-            return self.async_abort(reason="auth_failed")
-        except (TimeoutError, ClientConnectionError, HomeDisconnectError) as ex:
-            _LOGGER.debug("validate_config failed: %s", ex)
+        except (BinasciiError, AuthenticationError):
+            return self.async_abort(reason="invalid_auth")
+        except (TimeoutError, ClientConnectionError, HomeDisconnectError):
             self.errors["base"] = "cannot_connect"
+        except Exception:
+            _LOGGER.exception("Unexpected error while testing the connection")
+            return self.async_abort(reason="unknown")
         finally:
             if appliance is not None:
                 await appliance.close()
