@@ -531,7 +531,13 @@ SENSOR_ENTITY_DESCRIPTIONS: _EntityDescriptionsDefinitionsType = {
                 {
                     "name": "Is Estimated",
                     "entity": OptionKey.BSH_COMMON_REMAINING_PROGRAM_TIME_IS_ESTIMATED,
-                }
+                },
+                # While this is true, the appliance doesn't update the remaining time itself
+                # (an oven's microwave program, fork issue #313)
+                {
+                    "name": "Auto Counting",
+                    "entity": "BSH.Common.Option.RemainingProgramTime.AutoCounting",
+                },
             ],
             clear_on_expected_offline=True,
             program_sensor=True,
