@@ -8,7 +8,13 @@ from typing import TYPE_CHECKING, Any, Never
 
 import homeassistant.helpers.config_validation as cv
 import probatio
-from home_disconnect import AccessError, Entity, RemoteStartNotAllowedError, ResponseError
+from home_disconnect import (
+    AccessError,
+    Entity,
+    NoProgramSelectedError,
+    RemoteStartNotAllowedError,
+    ResponseError,
+)
 from home_disconnect.keys import OptionKey
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DESCRIPTION, EVENT_HOMEASSISTANT_STOP
@@ -262,14 +268,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             await appliance.set_finish_in(seconds)
         except ResponseError as exc:
             _raise_start_error(exc)
+        except NoProgramSelectedError:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="no_program_selected"
+            ) from None
         except AccessError:
-            # The appliance's state tells the two cases apart, not the error's text.
-            key = (
-                "no_program_selected"
-                if appliance.selected_program is None
-                else "finish_in_not_writable"
-            )
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=key) from None
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="finish_in_not_writable"
+            ) from None
         return None
 
     hass.services.async_register(
