@@ -26,6 +26,7 @@ from home_disconnect import (
     AuthenticationError,
     ConnectionFailedError,
     ConnectionState,
+    NoProgramSelectedError,
     RemoteStartNotAllowedError,
     ResponseError,
     serialize_legacy_description,
@@ -754,29 +755,23 @@ async def test_set_finish_in_uses_the_library(
 
 
 @pytest.mark.parametrize(
-    ("error", "selected_program", "translation_key"),
+    ("error", "translation_key"),
     [
-        (AccessError("No program is selected"), None, "no_program_selected"),
-        (AccessError("The appliance didn't open a window"), ANY, "finish_in_not_writable"),
-        (ResponseError(541, "/ro/values"), ANY, "start_program_error"),
+        (NoProgramSelectedError("No program is selected"), "no_program_selected"),
+        (AccessError("The appliance didn't open a window"), "finish_in_not_writable"),
+        (ResponseError(541, "/ro/values"), "start_program_error"),
     ],
 )
 async def test_set_finish_in_errors(
     hass: HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
     error: Exception,
-    selected_program: object,
     translation_key: str,
 ) -> None:
-    """The library's errors come out as translated service errors, told apart by state."""
+    """The library's errors come out as translated service errors."""
     device_id = await _setup_with_finish_in(hass, monkeypatch)
     with (
         patch("home_disconnect.Appliance.set_finish_in", AsyncMock(side_effect=error)),
-        patch(
-            "home_disconnect.Appliance.selected_program",
-            new_callable=PropertyMock,
-            return_value=selected_program,
-        ),
         pytest.raises(ServiceValidationError) as exc_info,
     ):
         await hass.services.async_call(
