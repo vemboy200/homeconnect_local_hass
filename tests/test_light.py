@@ -7,23 +7,20 @@ from unittest.mock import call
 
 from home_disconnect.messages import Action, Message
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_BRIGHTNESS_PCT,
-    ATTR_COLOR_MODE,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_RGB_COLOR,
-    ATTR_SUPPORTED_COLOR_MODES,
-    SERVICE_TURN_OFF,
-    SERVICE_TURN_ON,
-    ColorMode,
+    DOMAIN as LIGHT_DOMAIN,
 )
 from homeassistant.components.light import (
-    DOMAIN as LIGHT_DOMAIN,
+    ColorMode,
+    LightEntityCapabilityAttribute,
+    LightEntityStateAttribute,
+    LightServiceArgument,
 )
 from homeassistant.components.light.const import DEFAULT_MAX_KELVIN, DEFAULT_MIN_KELVIN
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_FRIENDLY_NAME,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
     STATE_UNKNOWN,
@@ -56,29 +53,35 @@ async def test_setup(
     assert state
     assert state.name == "Fake_brand HomeAppliance Light.1"
     assert state.attributes[ATTR_FRIENDLY_NAME] == "Fake_brand HomeAppliance Light.1"
-    assert state.attributes[ATTR_COLOR_MODE] == ColorMode.ONOFF
-    assert state.attributes[ATTR_SUPPORTED_COLOR_MODES] == [ColorMode.ONOFF]
+    assert state.attributes[LightEntityStateAttribute.COLOR_MODE] == ColorMode.ONOFF
+    assert state.attributes[LightEntityCapabilityAttribute.SUPPORTED_COLOR_MODES] == [
+        ColorMode.ONOFF
+    ]
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
     assert state
     assert state.name == "Fake_brand HomeAppliance Light.2"
     assert state.attributes[ATTR_FRIENDLY_NAME] == "Fake_brand HomeAppliance Light.2"
-    assert state.attributes[ATTR_COLOR_MODE] == ColorMode.BRIGHTNESS
-    assert state.attributes[ATTR_SUPPORTED_COLOR_MODES] == [ColorMode.BRIGHTNESS]
+    assert state.attributes[LightEntityStateAttribute.COLOR_MODE] == ColorMode.BRIGHTNESS
+    assert state.attributes[LightEntityCapabilityAttribute.SUPPORTED_COLOR_MODES] == [
+        ColorMode.BRIGHTNESS
+    ]
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
     assert state
     assert state.name == "Fake_brand HomeAppliance Light.3"
     assert state.attributes[ATTR_FRIENDLY_NAME] == "Fake_brand HomeAppliance Light.3"
-    assert state.attributes[ATTR_COLOR_MODE] == ColorMode.COLOR_TEMP
-    assert state.attributes[ATTR_SUPPORTED_COLOR_MODES] == [ColorMode.COLOR_TEMP]
+    assert state.attributes[LightEntityStateAttribute.COLOR_MODE] == ColorMode.COLOR_TEMP
+    assert state.attributes[LightEntityCapabilityAttribute.SUPPORTED_COLOR_MODES] == [
+        ColorMode.COLOR_TEMP
+    ]
 
     state = hass.states.get("light.fake_brand_homeappliance_light_4")
     assert state
     assert state.name == "Fake_brand HomeAppliance Light.4"
     assert state.attributes[ATTR_FRIENDLY_NAME] == "Fake_brand HomeAppliance Light.4"
-    assert state.attributes[ATTR_COLOR_MODE] == ColorMode.RGB
-    assert state.attributes[ATTR_SUPPORTED_COLOR_MODES] == [ColorMode.RGB]
+    assert state.attributes[LightEntityStateAttribute.COLOR_MODE] == ColorMode.RGB
+    assert state.attributes[LightEntityCapabilityAttribute.SUPPORTED_COLOR_MODES] == [ColorMode.RGB]
 
 
 async def test_update_on_off(
@@ -178,25 +181,25 @@ async def test_update_brightness(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 255  # 100%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 255  # 100%
 
     await update_entity(mock_appliance.entities["Test.LightingBrightness"], {"value": 2})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
-    assert state.attributes[ATTR_BRIGHTNESS] == 5  # 2%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 5  # 2%
 
     await update_entity(mock_appliance.entities["Test.LightingBrightness"], {"value": 50})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
-    assert state.attributes[ATTR_BRIGHTNESS] == 128  # 50%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 128  # 50%
 
     await update_entity(mock_appliance.entities["Test.LightingBrightness"], {"value": 3})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
-    assert state.attributes[ATTR_BRIGHTNESS] == 8  # 3%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 8  # 3%
 
 
 async def test_available_when_brightness_unavailable(
@@ -220,7 +223,7 @@ async def test_available_when_brightness_unavailable(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
     assert state.state == STATE_OFF
-    assert state.attributes[ATTR_BRIGHTNESS] is None
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] is None
 
     await update_entity(mock_appliance.entities["Test.Lighting"], {"value": True})
     await update_entity(
@@ -230,7 +233,7 @@ async def test_available_when_brightness_unavailable(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 255
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 255
 
 
 async def test_set_brightness(
@@ -249,7 +252,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            ATTR_BRIGHTNESS_PCT: 100,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
         },
         blocking=True,
     )
@@ -267,7 +270,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            ATTR_BRIGHTNESS_PCT: 50,
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -286,7 +289,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            ATTR_BRIGHTNESS_PCT: 2,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
         },
         blocking=True,
     )
@@ -305,7 +308,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            ATTR_BRIGHTNESS_PCT: 1,
+            LightServiceArgument.BRIGHTNESS_PCT: 1,
         },
         blocking=True,
     )
@@ -335,20 +338,22 @@ async def test_update_color_temp(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 255  # 100%
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == DEFAULT_MAX_KELVIN  # 100%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 255  # 100%
+    assert (
+        state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == DEFAULT_MAX_KELVIN
+    )  # 100%
 
     await update_entity(mock_appliance.entities["Test.LightingColorTempPercent"], {"value": 0})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == DEFAULT_MIN_KELVIN  # 0%
+    assert state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == DEFAULT_MIN_KELVIN  # 0%
 
     await update_entity(mock_appliance.entities["Test.LightingColorTempPercent"], {"value": 50})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == 4267  # 50%
+    assert state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == 4267  # 50%
 
 
 async def test_set_color_temp(
@@ -369,7 +374,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -387,7 +392,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -406,7 +411,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: 4268,
+            LightServiceArgument.COLOR_TEMP_KELVIN: 4268,
         },
         blocking=True,
     )
@@ -439,8 +444,8 @@ async def test_set_brightness_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_BRIGHTNESS_PCT: 100,
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -478,8 +483,8 @@ async def test_set_brightness_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_BRIGHTNESS_PCT: 2,
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -510,20 +515,22 @@ async def test_update_color_temp_inverted(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 255  # 100%
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == DEFAULT_MAX_KELVIN  # 0%
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 255  # 100%
+    assert state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == DEFAULT_MAX_KELVIN  # 0%
 
     await update_entity(mock_appliance.entities["Test.LightingColorTempPercent"], {"value": 100})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == DEFAULT_MIN_KELVIN  # 100%
+    assert (
+        state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == DEFAULT_MIN_KELVIN
+    )  # 100%
 
     await update_entity(mock_appliance.entities["Test.LightingColorTempPercent"], {"value": 50})
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_3")
-    assert state.attributes[ATTR_COLOR_TEMP_KELVIN] == 4267  # 50%
+    assert state.attributes[LightEntityStateAttribute.COLOR_TEMP_KELVIN] == 4267  # 50%
 
 
 async def test_set_color_temp_inverted(
@@ -543,7 +550,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -561,7 +568,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -580,7 +587,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_COLOR_TEMP_KELVIN: 4267,
+            LightServiceArgument.COLOR_TEMP_KELVIN: 4267,
         },
         blocking=True,
     )
@@ -612,8 +619,8 @@ async def test_set_brightness_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_BRIGHTNESS_PCT: 100,
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -652,8 +659,8 @@ async def test_set_brightness_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            ATTR_BRIGHTNESS_PCT: 2,
-            ATTR_COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -691,8 +698,8 @@ async def test_update_color(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_4")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 255  # 100%
-    assert state.attributes[ATTR_RGB_COLOR] == (255, 0, 0)
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 255  # 100%
+    assert state.attributes[LightEntityStateAttribute.RGB_COLOR] == (255, 0, 0)
 
     await update_entity(
         mock_appliance.entities["BSH.Common.Setting.AmbientLightCustomColor"], {"value": "#7f0000"}
@@ -701,8 +708,8 @@ async def test_update_color(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_4")
     assert state.state == STATE_ON
-    assert state.attributes[ATTR_BRIGHTNESS] == 127  # 100%
-    assert state.attributes[ATTR_RGB_COLOR] == (255, 0, 0)
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == 127  # 100%
+    assert state.attributes[LightEntityStateAttribute.RGB_COLOR] == (255, 0, 0)
 
 
 async def test_set_color(
@@ -728,7 +735,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_BRIGHTNESS: 127,
+            LightServiceArgument.BRIGHTNESS: 127,
         },
         blocking=True,
     )
@@ -746,7 +753,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
         },
         blocking=True,
     )
@@ -765,8 +772,8 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
-            ATTR_BRIGHTNESS_PCT: 50,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -790,7 +797,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 0, 255),
+            LightServiceArgument.RGB_COLOR: (0, 0, 255),
         },
         blocking=True,
     )
@@ -816,14 +823,16 @@ async def test_set_color(
     await hass.async_block_till_done()
 
     state = hass.states.get("light.fake_brand_homeappliance_light_4")
-    assert state.attributes[ATTR_BRIGHTNESS] == value_to_brightness((1, 100), 80)
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] == value_to_brightness(
+        (1, 100), 80
+    )
 
     await hass.services.async_call(
         LIGHT_DOMAIN,
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_BRIGHTNESS_PCT: 50,
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -842,8 +851,8 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (255, 0, 0),
-            ATTR_BRIGHTNESS: 255,
+            LightServiceArgument.RGB_COLOR: (255, 0, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -893,8 +902,8 @@ async def test_turn_on_skips_color_write_when_color_setting_unavailable(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
-            ATTR_BRIGHTNESS: 127,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 127,
         },
         blocking=True,
     )
@@ -924,14 +933,14 @@ async def test_turn_on_when_brightness_has_no_value(
 
     state = hass.states.get("light.fake_brand_homeappliance_light_2")
     assert state
-    assert state.attributes[ATTR_BRIGHTNESS] is None
+    assert state.attributes[LightEntityStateAttribute.BRIGHTNESS] is None
 
     await hass.services.async_call(
         LIGHT_DOMAIN,
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            ATTR_BRIGHTNESS_PCT: 100,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
         },
         blocking=True,
     )
@@ -983,8 +992,8 @@ async def test_turn_on_sends_power_and_color_as_separate_messages(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
-            ATTR_BRIGHTNESS: 255,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -1032,7 +1041,7 @@ async def test_turn_on_with_color_when_brightness_has_no_value(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
         },
         blocking=True,
     )
@@ -1097,8 +1106,8 @@ async def test_turn_on_writes_color_once_available_after_power_on(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 255, 0),
-            ATTR_BRIGHTNESS: 255,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -1207,8 +1216,8 @@ async def test_set_color_from_preset_switches_mode_first(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            ATTR_RGB_COLOR: (0, 0, 255),
-            ATTR_BRIGHTNESS: 255,
+            LightServiceArgument.RGB_COLOR: (0, 0, 255),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
