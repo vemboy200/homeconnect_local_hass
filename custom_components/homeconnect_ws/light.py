@@ -9,9 +9,6 @@ from home_disconnect import AccessError
 from home_disconnect.keys import SettingKey
 from homeassistant.components.light import LightEntity
 from homeassistant.components.light.const import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_RGB_COLOR,
     DEFAULT_MAX_KELVIN,
     DEFAULT_MIN_KELVIN,
     ColorMode,
@@ -36,6 +33,11 @@ if TYPE_CHECKING:
     from .entity_descriptions.descriptions_definitions import HCLightEntityDescription
 
 _LOGGER = logging.getLogger(__name__)
+
+# LightServiceArgument is unavailable on the minimum supported Core (2026.10).
+ATTR_BRIGHTNESS = "brightness"
+ATTR_COLOR_TEMP_KELVIN = "color_temp_kelvin"
+ATTR_RGB_COLOR = "rgb_color"
 
 PARALLEL_UPDATES = 0
 
