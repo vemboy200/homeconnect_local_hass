@@ -9,12 +9,10 @@ from home_disconnect import AccessError
 from home_disconnect.keys import SettingKey
 from homeassistant.components.light import LightEntity
 from homeassistant.components.light.const import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_RGB_COLOR,
     DEFAULT_MAX_KELVIN,
     DEFAULT_MIN_KELVIN,
     ColorMode,
+    LightServiceArgument,
 )
 from homeassistant.util.color import (
     brightness_to_value,
@@ -190,20 +188,26 @@ class HCLight(HCEntity, LightEntity):
 
     async def _turn_on_ambient(self, kwargs: dict[str, Any]) -> None:
         """Turn on an ambient light; the library waits for its color Settings (upstream #477)."""
-        brightness = kwargs.get(ATTR_BRIGHTNESS, self.brightness)
-        rgb = kwargs.get(ATTR_RGB_COLOR, self.rgb_color)
-        if brightness is None and ATTR_RGB_COLOR in kwargs:
+        brightness = kwargs.get(LightServiceArgument.BRIGHTNESS, self.brightness)
+        rgb = kwargs.get(LightServiceArgument.RGB_COLOR, self.rgb_color)
+        if brightness is None and LightServiceArgument.RGB_COLOR in kwargs:
             # No brightness known (no custom color stored yet): set the color as given.
             brightness = 255
         change: dict[str, Any] = {}
-        if ATTR_RGB_COLOR not in kwargs and ATTR_BRIGHTNESS in kwargs and self._preset_active:
+        if (
+            LightServiceArgument.RGB_COLOR not in kwargs
+            and LightServiceArgument.BRIGHTNESS in kwargs
+            and self._preset_active
+        ):
             # A preset color has its own brightness Setting. Switching to CustomColor here would
             # replace the preset with the last custom color.
             brightness_entity = cast("HcEntity", self._brightness_entity)
-            change["brightness"] = _brightness_value(brightness_entity, kwargs[ATTR_BRIGHTNESS])
-        elif (ATTR_RGB_COLOR in kwargs or ATTR_BRIGHTNESS in kwargs) and (
-            rgb is not None and brightness is not None
-        ):
+            change["brightness"] = _brightness_value(
+                brightness_entity, kwargs[LightServiceArgument.BRIGHTNESS]
+            )
+        elif (
+            LightServiceArgument.RGB_COLOR in kwargs or LightServiceArgument.BRIGHTNESS in kwargs
+        ) and (rgb is not None and brightness is not None):
             # The custom color carries the brightness: (128, 0, 0) is a dimmer red.
             change["color"] = tuple(c * brightness // 255 for c in rgb)
         # With neither, it's a plain turn-on: the appliance restores its last color itself.
@@ -226,11 +230,11 @@ class HCLight(HCEntity, LightEntity):
             # #477, a Siemens LC91KWW60/04).
             await self._write([{"uid": self._entity.uid, "value": True}])
 
-        brightness = kwargs.get(ATTR_BRIGHTNESS, self.brightness)
+        brightness = kwargs.get(LightServiceArgument.BRIGHTNESS, self.brightness)
         message_data: list[dict[str, Any]] = []
         if (
             self._attr_color_mode in (ColorMode.BRIGHTNESS, ColorMode.COLOR_TEMP)
-            and ATTR_BRIGHTNESS in kwargs
+            and LightServiceArgument.BRIGHTNESS in kwargs
             and brightness is not None
         ):
             brightness_entity = cast("HcEntity", self._brightness_entity)
@@ -241,13 +245,16 @@ class HCLight(HCEntity, LightEntity):
                 }
             )
 
-        if ATTR_COLOR_TEMP_KELVIN in kwargs and self._color_temperature_entity is not None:
+        if (
+            LightServiceArgument.COLOR_TEMP_KELVIN in kwargs
+            and self._color_temperature_entity is not None
+        ):
             if self._color_temp_presets_entity:
                 value_in_range = int(
                     scale_ranged_value_to_int_range(
                         (DEFAULT_MIN_KELVIN + 1, DEFAULT_MAX_KELVIN),
                         (101, 0),
-                        kwargs[ATTR_COLOR_TEMP_KELVIN],
+                        kwargs[LightServiceArgument.COLOR_TEMP_KELVIN],
                     )
                 )
                 message_data.append({"uid": self._color_temp_presets_entity.uid, "value": 0})
@@ -256,7 +263,7 @@ class HCLight(HCEntity, LightEntity):
                     scale_ranged_value_to_int_range(
                         (DEFAULT_MIN_KELVIN + 1, DEFAULT_MAX_KELVIN),
                         (1, 100),
-                        kwargs[ATTR_COLOR_TEMP_KELVIN],
+                        kwargs[LightServiceArgument.COLOR_TEMP_KELVIN],
                     )
                 )
             message_data.append(
