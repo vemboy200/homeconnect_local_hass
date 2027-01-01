@@ -23,7 +23,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from pytest_homeassistant_custom_component.common import snapshot_platform
+from pytest_homeassistant.common import snapshot_platform
 
 from . import setup_integration, update_entity
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from home_disconnect import Appliance
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from syrupy.assertion import SnapshotAssertion
 
 ENTITY_ID = "fan.fake_brand_hood_fan"
