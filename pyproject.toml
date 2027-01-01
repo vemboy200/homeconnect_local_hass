@@ -22,6 +22,8 @@ dev = [
 ]
 lint = ["ruff==0.17.7"]
 test = [
+    # Match Core 2026.10: the pytest plugin patches habluetooth.util.recover_adapter.
+    "habluetooth==7.1.2",
     "pytest-homeassistant-custom-component==0.13.375",
     "pytest>=9.0.0",
     "pytest-asyncio>=1.3.0",
