@@ -23,6 +23,7 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 - [Request a feature](docs/integration/support-and-troubleshooting.md#requesting-a-new-feature)
 - [home-disconnect](https://github.com/vemboy200/home-disconnect) - the MIT-licensed library this integration talks to appliances through, a reimplementation of the local WebSocket protocol
 
+<!-- ha-marketplace:exclude-start -->
 ## Install the Integration
 
 1. Click the button below. Home Assistant opens this repository in the Marketplace and offers to add it, since it isn't in the Marketplace catalog. You can also go to **Settings** > **Marketplace**, select **Add from link** and enter `vemboy200/homeconnect_local_hass`.
@@ -33,15 +34,16 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 
 > [!NOTE]
 > The Marketplace needs Home Assistant 2026.11 or newer.
+<!-- ha-marketplace:exclude-end -->
 
-### Switching from chris-mc1's version
+## Switching from chris-mc1's version
 
 Both versions use the same `homeconnect_ws` domain, and the Marketplace can't switch between two repositories for the same integration yet. Switching means adding your appliances again, which gives you new devices and entities. There's a [feature request](https://github.com/orgs/home-assistant/discussions/5394) to switch without deleting anything.
 
 1. Make a backup of Home Assistant.
 2. Delete your appliances under **Settings** > **Devices & services**.
 3. In the Marketplace, uninstall `chris-mc1/homeconnect_local_hass`.
-4. Install this repository as described above and add your appliances again.
+4. Install this repository and add your appliances again.
 
 ## Prerequisites
 
