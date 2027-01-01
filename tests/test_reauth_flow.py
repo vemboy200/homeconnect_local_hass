@@ -17,7 +17,7 @@ from custom_components.homeconnect_ws.const import (
 )
 from home_disconnect import AuthenticationError, ProfileError
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from . import MockAppliance
 from .const import (

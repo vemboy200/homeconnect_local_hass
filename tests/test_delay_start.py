@@ -21,7 +21,7 @@ from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, UnitOfTime
 from homeassistant.core import State
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import mock_restore_cache_with_extra_data
+from pytest_homeassistant.common import mock_restore_cache_with_extra_data
 
 from . import setup_config_entry, update_entity
 from .const import MOCK_CONFIG_DATA

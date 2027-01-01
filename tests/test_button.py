@@ -23,7 +23,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from . import appliance_class, make_appliance, setup_config_entry, setup_integration, update_entity
 from .const import ENTITY_DESCRIPTIONS, MOCK_CONFIG_DATA, WASHER_CONFIG_DATA, WASHER_DESCRIPTION
