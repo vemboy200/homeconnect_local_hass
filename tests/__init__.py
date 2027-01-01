@@ -14,7 +14,7 @@ from home_disconnect import (
     parse_profile,
     serialize_legacy_description,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from .const import MOCK_TLS_DEVICE_INFO
 

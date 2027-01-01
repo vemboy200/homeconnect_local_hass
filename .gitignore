@@ -12,6 +12,7 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+tests/testing_config/
 .venv/
 uv.lock
 .DS_Store

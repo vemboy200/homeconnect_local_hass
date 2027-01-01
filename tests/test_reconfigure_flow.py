@@ -19,12 +19,13 @@ from custom_components.homeconnect_ws.const import (
     DOMAIN,
 )
 from home_disconnect import AccountError, ProfileError, SignIn, Token
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
-from . import MockAppliance
+from . import MockAppliance, setup_integration
 from .const import (
     MOCK_AES_DEVICE_ID,
     MOCK_AES_DEVICE_INFO,
@@ -33,6 +34,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
+    from home_disconnect import Appliance
     from homeassistant.core import HomeAssistant
 
 UPLOADED_FILE = str(uuid4())
@@ -78,6 +80,7 @@ def mock_mdns(monkeypatch: pytest.MonkeyPatch) -> None:
 def _mock_entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
+        version=config_flow.HomeConnectConfigFlow.VERSION,
         data=MOCK_CONFIG_DATA,
         unique_id=MOCK_AES_DEVICE_ID,
     )
@@ -93,6 +96,25 @@ async def test_reconfigure_menu(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "reconfigure"
     assert set(result["menu_options"]) == {"reconfigure_connection", "reconfigure_profile"}
+
+
+async def test_reconfigure_after_setup(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_dishwasher: Appliance
+) -> None:
+    """
+    Test a set up entry can be reconfigured, though setup keeps it at version 1.
+
+    Home Assistant 2027.1 aborts the flow for an entry with another version than the
+    flow's, unless setup has run its migration.
+    """
+    await setup_integration(hass, mock_config_entry)
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert mock_config_entry.version == 1
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "reconfigure"
 
 
 async def test_reconfigure_connection_auto_succeeds(
@@ -563,6 +585,7 @@ async def test_reconfigure_profile_appliance_not_in_file(
     """Test uploading a profile file for a different Appliance aborts."""
     mock_config = MockConfigEntry(
         domain=DOMAIN,
+        version=config_flow.HomeConnectConfigFlow.VERSION,
         data=MOCK_CONFIG_DATA,
         unique_id="other_id",
     )
