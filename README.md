@@ -32,20 +32,16 @@ The **Home Connect Local** allows users to integrate their home appliances suppo
 2. Install the integration. A first install loads right away, so you can add your appliances without restarting. Updates need a restart, and the Marketplace asks for one.
 
 > [!NOTE]
-> The Marketplace was added in Home Assistant 2026.11. On 2026.10, the same button opens HACS instead: add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/), download it and restart Home Assistant.
+> The Marketplace needs Home Assistant 2026.11 or newer.
 
 ### Switching from chris-mc1's version
 
-Both versions install into the same folder and use the same `homeconnect_ws` domain. This version converts the appliances chris-mc1's version set up on its first start, and their devices and entities keep their IDs. Entities this version handles differently can show up under a new name, with the old one left unavailable; you can remove those. The conversion is one-way: to go back, restore a backup or add your appliances again.
-
-**Home Assistant 2026.11 and newer (Marketplace):** the Marketplace can't switch between two repositories for the same integration yet. It only uninstalls `chris-mc1/homeconnect_local_hass` after you delete its appliances under **Settings** > **Devices & services**, and it doesn't install this repository while that one is installed. So switching means deleting your appliances, installing this repository and adding them again, which gives you new devices and entities. There's a [feature request](https://github.com/orgs/home-assistant/discussions/5394) to switch without deleting anything.
-
-**Home Assistant 2026.10 (HACS):**
+Both versions use the same `homeconnect_ws` domain, and the Marketplace can't switch between two repositories for the same integration yet. Switching means adding your appliances again, which gives you new devices and entities. There's a [feature request](https://github.com/orgs/home-assistant/discussions/5394) to switch without deleting anything.
 
 1. Make a backup of Home Assistant.
-2. In HACS, remove the `chris-mc1/homeconnect_local_hass` repository. Don't delete the integration or its appliances under **Settings** > **Devices & services**.
-3. Add and install this repository as described above.
-4. Restart Home Assistant.
+2. Delete your appliances under **Settings** > **Devices & services**.
+3. In the Marketplace, uninstall `chris-mc1/homeconnect_local_hass`.
+4. Install this repository as described above and add your appliances again.
 
 ## Prerequisites
 
