@@ -2,7 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/vemboy200/homeconnect_local_hass?label=latest%20release)](https://github.com/vemboy200/homeconnect_local_hass/releases/latest)
 [![Latest beta](https://img.shields.io/github/v/release/vemboy200/homeconnect_local_hass?include_prereleases&label=latest%20beta)](https://github.com/vemboy200/homeconnect_local_hass/releases)
-[![Quality Scale](https://img.shields.io/badge/quality%20scale-🏆Platinum-brightgreen)](https://www.home-assistant.io/docs/quality_scale/#-platinum)
+[![Quality Scale](https://img.shields.io/badge/quality%20scale-🏆Platinum%20%28self--assessed%29-brightgreen)](https://www.home-assistant.io/docs/quality_scale/#-platinum)
 
 Control your Bosch/Siemens [**Home Connect**](https://www.home-connect.com/global) appliances (dishwashers, washers/dryers, ovens, hobs/hoods, coffee makers, fridges/freezers) directly over your local network, so no cloud round-trip required for day-to-day use.
 
