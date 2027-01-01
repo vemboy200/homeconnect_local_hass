@@ -13,6 +13,7 @@ from homeassistant.components.light import (
     ColorMode,
     LightEntityCapabilityAttribute,
     LightEntityStateAttribute,
+    LightServiceArgument,
 )
 from homeassistant.components.light.const import DEFAULT_MAX_KELVIN, DEFAULT_MIN_KELVIN
 from homeassistant.const import (
@@ -251,7 +252,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            "brightness_pct": 100,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
         },
         blocking=True,
     )
@@ -269,7 +270,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            "brightness_pct": 50,
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -288,7 +289,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            "brightness_pct": 2,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
         },
         blocking=True,
     )
@@ -307,7 +308,7 @@ async def test_set_brightness(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            "brightness_pct": 1,
+            LightServiceArgument.BRIGHTNESS_PCT: 1,
         },
         blocking=True,
     )
@@ -373,7 +374,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": DEFAULT_MAX_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -391,7 +392,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": DEFAULT_MIN_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -410,7 +411,7 @@ async def test_set_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": 4268,
+            LightServiceArgument.COLOR_TEMP_KELVIN: 4268,
         },
         blocking=True,
     )
@@ -443,8 +444,8 @@ async def test_set_brightness_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "brightness_pct": 100,
-            "color_temp_kelvin": DEFAULT_MAX_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -482,8 +483,8 @@ async def test_set_brightness_color_temp(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "brightness_pct": 2,
-            "color_temp_kelvin": DEFAULT_MIN_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -549,7 +550,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": DEFAULT_MAX_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -567,7 +568,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": DEFAULT_MIN_KELVIN,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -586,7 +587,7 @@ async def test_set_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "color_temp_kelvin": 4267,
+            LightServiceArgument.COLOR_TEMP_KELVIN: 4267,
         },
         blocking=True,
     )
@@ -618,8 +619,8 @@ async def test_set_brightness_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "brightness_pct": 100,
-            "color_temp_kelvin": DEFAULT_MAX_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MAX_KELVIN,
         },
         blocking=True,
     )
@@ -658,8 +659,8 @@ async def test_set_brightness_color_temp_inverted(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_3",
-            "brightness_pct": 2,
-            "color_temp_kelvin": DEFAULT_MIN_KELVIN,
+            LightServiceArgument.BRIGHTNESS_PCT: 2,
+            LightServiceArgument.COLOR_TEMP_KELVIN: DEFAULT_MIN_KELVIN,
         },
         blocking=True,
     )
@@ -734,7 +735,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "brightness": 127,
+            LightServiceArgument.BRIGHTNESS: 127,
         },
         blocking=True,
     )
@@ -752,7 +753,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
         },
         blocking=True,
     )
@@ -771,8 +772,8 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
-            "brightness_pct": 50,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -796,7 +797,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 0, 255),
+            LightServiceArgument.RGB_COLOR: (0, 0, 255),
         },
         blocking=True,
     )
@@ -831,7 +832,7 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "brightness_pct": 50,
+            LightServiceArgument.BRIGHTNESS_PCT: 50,
         },
         blocking=True,
     )
@@ -850,8 +851,8 @@ async def test_set_color(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (255, 0, 0),
-            "brightness": 255,
+            LightServiceArgument.RGB_COLOR: (255, 0, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -901,8 +902,8 @@ async def test_turn_on_skips_color_write_when_color_setting_unavailable(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
-            "brightness": 127,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 127,
         },
         blocking=True,
     )
@@ -939,7 +940,7 @@ async def test_turn_on_when_brightness_has_no_value(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_2",
-            "brightness_pct": 100,
+            LightServiceArgument.BRIGHTNESS_PCT: 100,
         },
         blocking=True,
     )
@@ -991,8 +992,8 @@ async def test_turn_on_sends_power_and_color_as_separate_messages(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
-            "brightness": 255,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -1040,7 +1041,7 @@ async def test_turn_on_with_color_when_brightness_has_no_value(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
         },
         blocking=True,
     )
@@ -1105,8 +1106,8 @@ async def test_turn_on_writes_color_once_available_after_power_on(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 255, 0),
-            "brightness": 255,
+            LightServiceArgument.RGB_COLOR: (0, 255, 0),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
@@ -1215,8 +1216,8 @@ async def test_set_color_from_preset_switches_mode_first(
         SERVICE_TURN_ON,
         {
             ATTR_ENTITY_ID: "light.fake_brand_homeappliance_light_4",
-            "rgb_color": (0, 0, 255),
-            "brightness": 255,
+            LightServiceArgument.RGB_COLOR: (0, 0, 255),
+            LightServiceArgument.BRIGHTNESS: 255,
         },
         blocking=True,
     )
