@@ -4,6 +4,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new commit makes the previous run pointless.
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     uses: ./.github/workflows/lint.yaml

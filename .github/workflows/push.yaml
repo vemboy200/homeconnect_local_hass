@@ -1,7 +1,9 @@
 name: Push
 
 on:
+  # Other branches are checked through their pull request.
   push:
+    branches: [beta, stable]
   workflow_dispatch:
 
 jobs:

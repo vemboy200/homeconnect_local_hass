@@ -28,6 +28,14 @@
             "enabled": false
         },
         {
+            "description": "Keep CI and the pre-commit hook on the same ruff version",
+            "matchPackageNames": [
+                "ruff",
+                "astral-sh/ruff-pre-commit"
+            ],
+            "groupName": "ruff"
+        },
+        {
             "matchUpdateTypes": [
                 "patch",
                 "minor"
