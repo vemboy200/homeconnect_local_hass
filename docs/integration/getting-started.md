@@ -146,7 +146,7 @@ There are two ways to add an appliance. Signing in is quicker and doesn't requir
 >This is the strongest option, since it doesn't rely on the appliance respecting its own setting.
 >
 >1. In your router's settings, block internet access for the appliance by its IP or MAC address. Every router does this differently, so look for something like parental controls, access control or firewall rules.
->2. Leave local network access open so Home Assistant can still reach the appliance. If you move the appliance to a separate network or VLAN, allow Home Assistant to reach it there, and add it by IP address since discovery may not work across networks.
+>2. Leave local network access open so Home Assistant can still reach the appliance. If you move the appliance to a separate network or VLAN, allow Home Assistant to reach it there, and add it by IP address since discovery may not work across networks. If it still doesn't connect, see [this section](support-and-troubleshooting.md#the-appliance-is-on-a-different-network-vlan-or-subnet).
 >
 >Only block it after setup, since getting the appliance's profile needs the cloud once. Without internet access the appliance's clock also drifts by a few seconds a day, which [this automation](use-cases-and-automation-examples.md#keep-the-appliance-clock-right-without-internet-access) fixes.
 

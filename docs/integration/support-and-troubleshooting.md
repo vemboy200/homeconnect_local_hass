@@ -50,12 +50,18 @@ If Home Assistant cannot connect to your appliance (during setup) despite correc
     1. You have the wrong/outdated profile file. Make sure you have the correct file, and if it's outdated, get a new one.
     2. As noted in the known limitations, the mDNS on the device is wonky, and if mDNS fails, even a direct IP connection may fail.
   - If you don't see the bottom line lit up green, this could mean a few things:
-    1. If you're on the same wireless access point as the device, your device is most likely offline or does not support a local connection.
-    2. If you're not on the same wireless access point, make sure you are.
+    1. If your phone is on the same wireless access point and the same network (VLAN or subnet) as the device, your device is most likely offline or does not support a local connection.
+    2. If it isn't, connect your phone to the same access point and network as the device and check again. One access point can serve several networks, such as a main one and an IoT one.
     3. The device may be offline; check it physically to see if there's no Wi-Fi signal indicator on it.
     4. If the device does have a Wi-Fi signal, then Home Assistant may have overloaded the device's local capacity, causing a websocket shutdown. See below on how to resolve it.
 
 If Home Assistant asks you to reauthenticate the appliance, the appliance refused the connection with the stored key, either at setup or three times in a row afterwards. Usually it was paired again in the Home Connect app, which changes its key: get a new profile file and upload it in the reauthentication dialog. If the appliance wasn't paired again, or a new profile doesn't help, its local connection may be stuck instead, which can look the same (see the TLS handshake reset below). Then power cycle it.
+
+#### The appliance is on a different network (VLAN or subnet)
+
+Add the appliance by its IP address, since discovery may not work across networks, and make sure your router lets Home Assistant reach it.
+
+If it still doesn't connect, the appliance may only be answering devices on its own network. A sign of this is that the app shows a local connection when your phone is on the appliance's network, but Home Assistant can't connect from another one. A source NAT (masquerade) rule on your router, for traffic from Home Assistant to the appliance, may fix it: it makes that traffic look like it comes from the appliance's own network. So far this comes from one report, where a Bosch dishwasher's owner [fixed it this way on a MikroTik router](https://github.com/Asmir1975/homeconnect_direct/discussions/216). Other routers set this up differently.
 
 ### How to resolve a websocket shutdown
 
