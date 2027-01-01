@@ -21,7 +21,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.helpers.entity import Entity as HAEntity
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 
 from . import (
     answer_network_info,

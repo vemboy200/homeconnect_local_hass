@@ -12,11 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Each pytest-homeassistant release pins the Home Assistant version it's named after.
+          # "oldest" is the minimum version in hacs.json, "latest" is the pin in pyproject.toml.
           - ha-label: oldest
-            with: "--with homeassistant==2026.10.0 --with pytest-homeassistant-custom-component"
-          # The pytest-homeassistant-custom-component version in pyproject.toml pins the
-          # newest Home Assistant it supports. Pinning Home Assistant separately broke when it
-          # was ahead of that package: uv then picked a years-old release that runs pytest 6.
+            # The bluetooth extra pins habluetooth; newer ones break this version's fixtures.
+            with: "--with 'pytest-homeassistant[bluetooth]==2026.11.0'"
           - ha-label: latest
             with: ""
     steps:
