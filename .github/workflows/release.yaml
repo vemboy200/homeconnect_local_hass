@@ -18,6 +18,8 @@ jobs:
             "${{ github.workspace }}/custom_components/homeconnect_ws/manifest.json"
       - run: |
           cd ${{ github.workspace }}/custom_components/homeconnect_ws
+          # The MIT license has to come with every copy of the code.
+          cp ${{ github.workspace }}/LICENSE .
           zip homeconnect_ws.zip -r ./
       - name: Upload release asset
         env:
